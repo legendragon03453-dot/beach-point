@@ -2,7 +2,9 @@
    - event_id = número do pedido (o mesmo eventID do Pixel no navegador → o Meta deduplica)
    - envia uma vez por pedido (marca customer.meta.capi.sent_at no pedido)
    - sem META_CAPI_TOKEN não faz nada; qualquer falha só vai para o log, nunca trava o pedido
-   Variáveis: META_CAPI_TOKEN (obrigatória), META_TEST_EVENT_CODE (opcional, "Eventos de teste"). */
+   Variáveis: META_CAPI_TOKEN (obrigatória), META_TEST_EVENT_CODE (opcional, "Eventos de teste").
+   O código de teste vale SÓ para pedidos com e-mail contendo "+teste"; os demais vão sempre para a
+   produção da Meta. Pedido "+teste" sem código de teste configurado não é enviado. */
 const crypto = require("crypto");
 const { sb } = require("./supabase");
 
@@ -59,7 +61,9 @@ async function sendPurchase(order) {
     if (!o || !PAID.includes(o.status)) return { skipped: true };
     const meta = o.customer?.meta || {};
     if (meta.capi?.sent_at) return { skipped: "already sent" };
-    const test = process.env.META_TEST_EVENT_CODE;
+    const isTestOrder = /\+teste/i.test(String(o.customer?.email || ""));
+    const test = isTestOrder ? process.env.META_TEST_EVENT_CODE || "" : "";
+    if (isTestOrder && !test) { console.log("[CAPI] pedido de teste sem META_TEST_EVENT_CODE, não enviado:", o.number); return { skipped: "test order without code" }; }
     let host = "";
     try { host = new URL(meta.origin || "https://beachpoint.com.br").hostname; } catch {}
     // pedido feito em localhost/prévia só vai para o Meta em modo de teste
@@ -92,7 +96,7 @@ async function sendPurchase(order) {
       ...(test ? { test_event_code: test } : {})
     };
     const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000)
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(2500)
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { console.error("[CAPI] falha no pedido", o.number, r.status, JSON.stringify(d.error || d).slice(0, 500)); return { ok: false }; }
