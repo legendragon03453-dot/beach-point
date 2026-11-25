@@ -1,0 +1,329 @@
+{
+  "builds": [
+    {
+      "src": "*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.{css,js}",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "admin/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "cache-control": "public, max-age=2592000, stale-while-revalidate=86400"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.+[.](?:css|js))",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/admin/(.+[.](?:css|js))",
+      "headers": {
+        "cache-control": "no-cache"
+      },
+      "continue": true
+    },
+    {
+      "src": "/admin/?",
+      "dest": "/admin/index.html"
+    },
+    {
+      "src": "/api/(checkout|shipping|coupon|order|track|admin|mp-webhook|bling-callback)",
+      "dest": "/api/$1.js"
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/bermuda\\-heroes\\-preta/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=bermuda-heroes-preta"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/camiseta\\-ama\\-tech\\-degrade/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=camiseta-ama-tech"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/camiseta\\-polo\\-ama\\-style\\-bege/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=polo-ama-style-bege"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/mochila\\-heroes\\-starlight\\-gold\\-atlas/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=mochila-atlas-gold"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/pre\\-venda\\-raquete\\-heroes\\-starlight\\-2027\\-mattia\\-spoto\\-c\\-tratamento\\-copia/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-starlight-2027"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/pre\\-venda\\-raquete\\-minimalist\\-monaco/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=minimalist-monaco"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/pre\\-venda\\-raquete\\-mormaii\\-vitoria\\-marchezin\\-iii/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=mormaii-vitoria-3"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/pre\\-venda\\-raquete\\-nox\\-nova87\\-elizaveta\\-kudinova\\-anastasia\\-semenova\\-com\\-tratamento\\-copia/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=nox-varadero"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raqquete\\-ama\\-sport\\-proteo\\-2026/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=ama-proteo-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-ama\\-sport\\-athena\\-ivory\\-ed\\-limitada/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=ama-athena-ivory"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-ama\\-sport\\-bee\\-true\\-poison\\-bee\\-2026\\-giovanni\\-cariani/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=ama-poison-bee-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-ama\\-sport\\-bee\\-true\\-raptor\\-bee\\-ed\\-limitada/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=ama-raptor-bee"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-ama\\-sport\\-kronos\\-2026/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=ama-kronos-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-dropshot\\-orion\\-attack\\-greta\\-giusti/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=dropshot-orion-attack"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-arion\\-andre\\-baran/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-arion"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-fierce\\-michele\\-cappelletti/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-fierce"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-rebel\\-2024\\-25\\-mattia\\-spoto/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-rebel-2425"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-rebel\\-2026\\-mattia\\-spoto/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-rebel-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-show\\-2026\\-sophia\\-chow/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-show-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-starlight\\-ruby\\-giulia\\-gasparri\\-ninny\\-valentini/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-starlight-ruby"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-heroes\\-the\\-bull\\-2025\\-diego\\-bollettinari/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=heroes-the-bull-2025"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-kona\\-aria\\-by\\-pininfarina/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=kona-aria"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-nox\\-fly10\\-theo\\-irigaray/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=nox-fly10"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-nox\\-ng17\\-2026\\-nicolas\\-gianotti/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=nox-ng17-2026"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-nox\\-v\\-10\\-vero\\-casadei/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=nox-v10"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-zeiq\\-ligth\\-black/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=zeiq-light-black"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-zeiq\\-new\\-light\\-leonardo\\-branco\\-com\\-tratamento/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=zeiq-new-light"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raquete\\-zeiq\\-storm/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=zeiq-storm"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/raqueteira\\-heroes\\-thunder\\-starlight\\-gold/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=raqueteira-thunder-gold"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/saia\\-nox\\-pro\\-verde\\-c\\-branco/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produto.html?p=saia-nox-pro"
+      }
+    },
+    {
+      "src": "/(?:collections/[^/]+/)?products/.*",
+      "status": 301,
+      "headers": {
+        "Location": "/produtos.html"
+      }
+    },
+    {
+      "src": "/collections(?:/.*)?",
+      "status": 301,
+      "headers": {
+        "Location": "/produtos.html"
+      }
+    },
+    {
+      "src": "/search/?",
+      "status": 301,
+      "headers": {
+        "Location": "/produtos.html"
+      }
+    },
+    {
+      "src": "/cart/?.*",
+      "status": 301,
+      "headers": {
+        "Location": "/checkout.html"
+      }
+    },
+    {
+      "src": "/pages/contact/?",
+      "status": 301,
+      "headers": {
+        "Location": "/contato.html"
+      }
+    },
+    {
+      "src": "/pages/.*",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "/account(?:/.*)?",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "/blogs/.*",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    }
+  ]
+}
