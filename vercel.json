@@ -48,6 +48,10 @@
       "dest": "/admin/index.html"
     },
     {
+      "src": "/api/painel/pedidos/?",
+      "dest": "/api/painel-pedidos.js"
+    },
+    {
       "src": "/api/(checkout|shipping|coupon|order|track|admin|mp-webhook|bling-callback)",
       "dest": "/api/$1.js"
     },

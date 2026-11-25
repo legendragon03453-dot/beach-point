@@ -3,7 +3,14 @@
 const { handler, readBody, send, query } = require("./_lib/http");
 const { sb } = require("./_lib/supabase");
 const bling = require("./_lib/bling");
+const { sendPurchase } = require("./_lib/meta");
 
+const mpFees = (p) => ({
+  fee: Math.round((p.fee_details || []).reduce((a, f) => a + (Number(f.amount) || 0), 0) * 100) / 100,
+  fee_details: (p.fee_details || []).map((f) => ({ type: f.type, amount: f.amount, payer: f.fee_payer })),
+  net_received: p.transaction_details?.net_received_amount ?? null,
+  refunded: Number(p.transaction_amount_refunded) || 0
+});
 const MAP = { approved: "paid", authorized: "paid", refunded: "refunded", charged_back: "refunded", cancelled: "canceled", rejected: "canceled" };
 
 module.exports = handler(async (req, res) => {
@@ -21,7 +28,8 @@ module.exports = handler(async (req, res) => {
   if (!order) return send(res, 200, { ignored: "order not found" });
 
   const wasPaid = ["paid", "preparing", "shipped", "delivered"].includes(order.status);
-  const info = (p) => ({ status: p.status, detail: p.status_detail, type: p.payment_type_id, method_id: p.payment_method_id, installments: p.installments, paid_amount: p.transaction_amount, date: p.date_approved, payment_id: String(p.id) });
+  // taxa do MP (fee_details) e líquido recebido também ficam no pedido (painel de resultados)
+  const info = (p) => ({ status: p.status, detail: p.status_detail, type: p.payment_type_id, method_id: p.payment_method_id, installments: p.installments, paid_amount: p.transaction_amount, date: p.date_approved, payment_id: String(p.id), ...mpFees(p) });
   let status, patch;
   if (partNo && order.payment?.method === "split") {
     // pagamento dividido: consulta no MP a situação de CADA parte (evita perder atualização se as notificações chegarem juntas)
@@ -67,5 +75,8 @@ module.exports = handler(async (req, res) => {
     }
     if (bling.configured() && (await bling.getSecret("bling"))) await bling.pushOrder({ ...order, ...patch }).catch((e) => console.error(e));
   }
+  // API de Conversões do Meta (só quando pago; envia uma vez; falha não trava nada)
+  if (status === "paid") await sendPurchase({ ...order, status: patch.status || order.status });
   send(res, 200, { ok: true, status });
 });
+module.exports.mpFees = mpFees;

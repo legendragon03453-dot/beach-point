@@ -376,7 +376,7 @@
       const text = `Olá, Beach Point! Sou ${d.nome.trim()} (${d.email.trim()}${d.tel ? ", " + d.tel : ""}).\nAssunto: ${d.assunto}\n\n${d.msg.trim()}`;
       const via = e.submitter?.value || "whatsapp";
       if (via === "email") location.href = `mailto:${BP.company.email}?subject=${encodeURIComponent("[Site] " + d.assunto)}&body=${encodeURIComponent(text)}`;
-      else open(`https://wa.me/${BP.company.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      else { window.BPTrack?.whatsapp({ name: "contato", value: 0 }); open(`https://wa.me/${BP.company.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener"); }
       m.textContent = "Mensagem pronta! Finalize o envio na janela que abriu."; m.className = "form__msg ok";
     });
   }

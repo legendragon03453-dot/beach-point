@@ -347,7 +347,17 @@
       };
       // voltou do Mercado Pago sem mudar nada? reabre o mesmo pagamento (não cria outro pedido)
       const sig = JSON.stringify(body), pend = store.get("bp_pending", null);
+      // AddPaymentInfo no clique (valor = total mostrado no resumo)
+      {
+        const sub = cartItems().reduce((a, i) => a + L[i.key].price * i.qty, 0), cp = st.coupon?.discount || 0;
+        const parts = st.method === "split" ? splitParts(Math.max(0, sub - cp), st.ship.price) : null;
+        const off = parts ? parts[0].off + parts[1].off : st.method === "pix" ? r2((sub - cp) * U.pixRateCart(U.cartEntries())) : 0;
+        const pt = (m) => (m === "pix" ? "pix" : "cartao");
+        window.BPTrack?.payment({ lines: cartItems(), value: r2(Math.max(0, sub - cp - off) + st.ship.price), payment_type: parts ? parts.map((x) => pt(x.method)).join("+") : pt(st.method) });
+      }
       if (pend && pend.sig === sig && Date.now() - pend.t < 30 * 60 * 1000) { location.href = pend.url; return; }
+      // origem (UTM) e ids do Meta vão junto, fora da assinatura acima
+      try { body.tracking = window.BPTrack?.context(); } catch (_) {}
       btn.disabled = true; btn.textContent = "Abrindo pagamento…";
       try {
         const r = await post("/api/checkout", body, session?.access_token);

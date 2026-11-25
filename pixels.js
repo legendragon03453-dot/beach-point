@@ -4,6 +4,8 @@
    content_ids = ID do produto na Shopify (o mesmo do catálogo do Meta,
    content_type "product_group"), para não quebrar os anúncios de catálogo.
    Produto sem shopify_id usa o slug.
+   O Pixel e o GA4 só carregam em beachpoint.com.br (ver <head>); fora dele
+   fbq/gtag não existem e todas as chamadas abaixo viram no-op.
    ========================================================= */
 (function () {
   const BRL = "BRL";
@@ -63,7 +65,65 @@
       try { localStorage.setItem(key, "1"); } catch (e) {}
     }
   };
+  // clique que abre o WhatsApp → Contact (Meta) + generate_lead (GA4)
+  // d: { name, value, items:[{slug,variant,qty}] }
+  T.whatsapp = function (d) {
+    d = d || {};
+    const xs = (d.items || []).map((l) => ({ ...info(l.slug, l.variant), qty: l.qty || 1 }));
+    const value = r2(d.value != null ? d.value : xs.reduce((a, x) => a + x.price * x.qty, 0));
+    const name = d.name || (xs.length === 1 ? xs[0].name : "site");
+    fb("track", "Contact", { content_name: name, value, currency: BRL, ...(xs.length ? { content_ids: [...new Set(xs.map((x) => x.id))], content_type: "product_group" } : {}) });
+    ga("event", "generate_lead", { method: "whatsapp", value, currency: BRL, item_name: name, ...(xs.length ? { items: xs.map((x) => gaItem(x, x.qty)) } : {}) });
+  };
+  // clique em "Pagar com Mercado Pago" / "Pagar 1º pagamento"
+  // d: { lines:[{slug,variant,qty}], value, payment_type: 'pix'|'cartao'|'pix+cartao'... }
+  T.payment = function (d) {
+    const xs = (d.lines || []).map((l) => ({ ...info(l.slug, l.variant), qty: l.qty || 1 }));
+    const value = r2(d.value);
+    fb("track", "AddPaymentInfo", { value, currency: BRL, content_ids: [...new Set(xs.map((x) => x.id))], content_type: "product_group", ...fbExtra(xs) });
+    ga("event", "add_payment_info", { currency: BRL, value, payment_type: d.payment_type, items: xs.map((x) => gaItem(x, x.qty)) });
+  };
+
+  // ---- origem da visita (UTM) e identificadores do Meta, guardados para o pedido ----
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+  const cookie = (n) => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; };
+  try {
+    const q = new URLSearchParams(location.search);
+    const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+    if (keys.some((k) => q.get(k))) {
+      const u = { at: new Date().toISOString(), landing: location.pathname };
+      keys.forEach((k) => { if (q.get(k)) u[k] = q.get(k).slice(0, 150); });
+      ls("bp_utm", JSON.stringify(u)); // última visita com UTM vence
+    }
+    const fbclid = q.get("fbclid");
+    if (fbclid) ls("bp_fbc", "fb.1." + Date.now() + "." + fbclid);
+  } catch (e) {}
+  // dados que vão junto no checkout (o servidor completa com IP e user agent)
+  T.context = function () {
+    let utm = null;
+    try { utm = JSON.parse(ls("bp_utm") || "null"); } catch (e) {}
+    return { utm, fbp: cookie("_fbp") || null, fbc: cookie("_fbc") || ls("bp_fbc") || null, url: location.href.slice(0, 500) };
+  };
+
   window.BPTrack = T;
+
+  // qualquer link do site que abre o WhatsApp da loja (cabeçalho, rodapé, botão flutuante, pedido...)
+  // captura antes do navegador seguir o link; links na mesma aba esperam o evento sair
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/send"]');
+    if (!a || /wa\.me\/\?/.test(a.href)) return; // wa.me/?text= = compartilhar post, não é contato
+    const ds = a.dataset || {};
+    let d = { name: ds.waName, value: ds.waValue != null ? Number(ds.waValue) : undefined };
+    if (ds.waSlug) d.items = [{ slug: ds.waSlug, qty: 1 }];
+    else if (!d.name) {
+      const slug = /produto/.test(location.pathname) && new URLSearchParams(location.search).get("p");
+      if (slug && P()[slug]) d.items = [{ slug, qty: 1 }];
+      else if (/pedido/.test(location.pathname)) d.name = "pedido";
+    }
+    T.whatsapp(d);
+    const sameTab = (a.target || "_self") === "_self" && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (sameTab && (window.fbq || window.gtag)) { e.preventDefault(); const href = a.href; setTimeout(() => { location.href = href; }, 300); }
+  }, true);
 
   // "Adicionar à sacola" em qualquer lugar do site (main.js dispara bp:add)
   document.addEventListener("bp:add", (e) => {

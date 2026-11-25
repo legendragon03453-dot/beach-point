@@ -135,6 +135,7 @@
     const total = entries.reduce((a, [l, q]) => a + l.price * q, 0);
     const lines = entries.map(([l, q]) => `• ${q}x ${l.name}${l.label ? ` (${l.label})` : ""}: ${brl(l.price * q)}`);
     const msg = `Olá, Beach Point! Quero finalizar meu pedido:\n\n${lines.join("\n")}\n\nSubtotal: ${brl(total)}\n(Pix: ${brl(total * (1 - pixRateCart(entries)))})`;
+    window.BPTrack?.whatsapp({ name: "carrinho", value: total, items: entries.map(([l, q]) => ({ slug: l.slug, variant: l.variant, qty: q })) });
     open(`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
 

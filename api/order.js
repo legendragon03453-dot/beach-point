@@ -14,6 +14,8 @@ module.exports = handler(async (req, res) => {
     await new Promise((resolve) => hook({ method: "POST", url: "/", headers: {}, body: { type: "payment", data: { id: payment_id } } }, { setHeader() {}, end: resolve, statusCode: 200 }));
     [o] = await sb(`/rest/v1/orders?id=eq.${id}&select=id,number,status,items,subtotal,discount,shipping,total,coupon,shipping_service,payment,tracking,created_at,customer,mp_payment_id`);
   }
+  // garantia: se o pedido já está pago e o Purchase do servidor ainda não saiu (ex.: falha no webhook), tenta de novo
+  if (["paid", "preparing", "shipped", "delivered"].includes(o.status) && process.env.META_CAPI_TOKEN && !o.customer?.meta?.capi?.sent_at) await require("./_lib/meta").sendPurchase(o);
   const { customer, ...pub } = o;
   send(res, 200, { ...pub, first_name: (customer?.name || "").split(" ")[0] });
 });

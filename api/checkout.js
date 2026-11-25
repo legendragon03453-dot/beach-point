@@ -7,6 +7,21 @@
 const { handler, readBody, send, origin, fail } = require("./_lib/http");
 const { sb, userFromReq, getContent } = require("./_lib/supabase");
 const { priceCart, checkCoupon, quoteShipping, round2 } = require("./_lib/shop");
+const { requestMeta } = require("./_lib/meta");
+
+/* Rastreamento guardado no pedido: UTM da visita, cookies do Meta (fbp/fbc), IP e user agent.
+   Usado pela API de Conversões do Meta e pelo painel de resultados. Nunca bloqueia o checkout. */
+function trackMeta(req, t) {
+  try {
+    t = t && typeof t === "object" ? t : {};
+    const clip = (v, n) => (v == null || v === "" ? null : String(v).slice(0, n));
+    const u = t.utm && typeof t.utm === "object" ? t.utm : {};
+    const utm = {};
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) if (u[k]) utm[k] = clip(u[k], 150);
+    if (u.at) utm.at = clip(u.at, 40);
+    return { ...requestMeta(req), origin: origin(req), fbp: clip(t.fbp, 200), fbc: clip(t.fbc, 400), utm: Object.keys(utm).length ? utm : null };
+  } catch { return null; }
+}
 
 module.exports = handler(async (req, res) => {
   if (req.method !== "POST") throw fail(405, "Use POST.");
@@ -57,10 +72,11 @@ module.exports = handler(async (req, res) => {
     method: "POST", headers: { Prefer: "return=representation" },
     body: {
       user_id: user?.id || null,
-      customer: { name: c.name.trim(), email: c.email.trim().toLowerCase(), phone: c.phone || "", cpf: c.cpf },
+      customer: { name: c.name.trim(), email: c.email.trim().toLowerCase(), phone: c.phone || "", cpf: c.cpf, meta: trackMeta(req, b.tracking) },
       address: a, items: lines.map(({ dims, weight, ...l }) => l),
       subtotal, discount, shipping, total, coupon: coupon?.code || null,
-      shipping_service: { id: ship.id, name: ship.name, company: ship.company, days: ship.days },
+      // cost = valor da cotação SuperFrete (o que a loja paga pela etiqueta, mesmo com frete grátis)
+      shipping_service: { id: ship.id, name: ship.name, company: ship.company, days: ship.days, cost: ship.price },
       payment: split ? { method: "split", pix_discount: pixOff, parts } : { method: pix ? "pix" : "card", pix_discount: pixOff }
     }
   });
