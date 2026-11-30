@@ -6,7 +6,7 @@
    preferência no MP com external_reference "<pedido>|<parte>"; o pedido só fica pago quando as duas forem aprovadas. */
 const { handler, readBody, send, origin, fail } = require("./_lib/http");
 const { sb, userFromReq, getContent } = require("./_lib/supabase");
-const { priceCart, checkCoupon, quoteShipping, round2 } = require("./_lib/shop");
+const { priceCart, checkCoupon, quoteShipping, round2, getSellers, sellerStamp } = require("./_lib/shop");
 const { requestMeta } = require("./_lib/meta");
 
 /* Rastreamento guardado no pedido: UTM da visita, cookies do Meta (fbp/fbc), IP e user agent.
@@ -32,6 +32,9 @@ module.exports = handler(async (req, res) => {
   if (!a.cep || !a.street || !a.number || !a.city || !a.uf) throw fail(400, "Preencha o endereço de entrega.");
 
   const user = await userFromReq(req).catch(() => null);
+  // vendedor que mandou o link de carrinho (?vendedor=CODIGO): a comissão fica registrada no pedido
+  let seller = null;
+  if (b.seller) seller = (await getSellers().catch(() => [])).find((s) => s.active !== false && s.code && s.code === String(b.seller).trim().toUpperCase()) || null;
   const store = (await getContent("store")) || {};
   const { lines, subtotal } = await priceCart(b.items);
   const coupon = b.coupon ? await checkCoupon(b.coupon, subtotal) : null;
@@ -72,7 +75,7 @@ module.exports = handler(async (req, res) => {
     method: "POST", headers: { Prefer: "return=representation" },
     body: {
       user_id: user?.id || null,
-      customer: { name: c.name.trim(), email: c.email.trim().toLowerCase(), phone: c.phone || "", cpf: c.cpf, meta: trackMeta(req, b.tracking) },
+      customer: { name: c.name.trim(), email: c.email.trim().toLowerCase(), phone: c.phone || "", cpf: c.cpf, meta: { ...(trackMeta(req, b.tracking) || {}), ...(seller ? { seller: sellerStamp(seller) } : {}) } },
       address: a, items: lines.map(({ dims, weight, ...l }) => l),
       subtotal, discount, shipping, total, coupon: coupon?.code || null,
       // cost = valor da cotação SuperFrete (o que a loja paga pela etiqueta, mesmo com frete grátis)

@@ -72,4 +72,27 @@ async function quoteShipping(cep, lines, insurance = 0) {
   })).sort((a, b) => a.price - b.price);
 }
 
-module.exports = { priceCart, checkCoupon, quoteShipping, round2 };
+/** Baixa o estoque dos itens de um pedido pago (produto e variação). */
+async function takeStock(items) {
+  for (const it of items || []) {
+    const [p] = await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(it.slug)}&select=stock,variants`);
+    if (!p) continue;
+    const body = {};
+    if (p.stock !== null) body.stock = Math.max(0, p.stock - it.qty);
+    const v = it.variant && p.variants?.items?.find((x) => x.name === it.variant);
+    if (v && v.stock !== null && v.stock !== undefined) {
+      body.variants = { ...p.variants, items: p.variants.items.map((x) => (x === v ? { ...x, stock: Math.max(0, x.stock - it.qty) } : x)) };
+    }
+    if (Object.keys(body).length) await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(it.slug)}`, { method: "PATCH", body });
+  }
+}
+
+/** Vendedores (comissão) ficam em secrets.sellers: [{ id, name, code, phone, rate, active }]. */
+async function getSellers() {
+  const r = await sb(`/rest/v1/secrets?key=eq.sellers&select=value`);
+  return Array.isArray(r[0]?.value) ? r[0].value : [];
+}
+/** Resumo do vendedor gravado no pedido (customer.meta.seller): a taxa fica congelada na venda. */
+const sellerStamp = (s) => (s ? { id: s.id, name: s.name, code: s.code || null, rate: Number(s.rate) || 0 } : null);
+
+module.exports = { priceCart, checkCoupon, quoteShipping, round2, takeStock, getSellers, sellerStamp };

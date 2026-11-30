@@ -343,6 +343,8 @@
       const body = {
         items: cartItems(), method: st.method, split, coupon: st.coupon?.code, shippingId: st.ship.id,
         customer: { name: d.name, email: d.email, phone: d.phone, cpf: d.cpf },
+        // vendedor do link de carrinho (vale 30 dias)
+        seller: (() => { const v = store.get("bp_seller", null); return v && v.code && Date.now() - v.t < 30 * 864e5 ? v.code : undefined; })(),
         address: { cep: d.cep, street: d.street, number: d.number, complement: d.complement, district: d.district, city: d.city, uf: d.uf }
       };
       // voltou do Mercado Pago sem mudar nada? reabre o mesmo pagamento (não cria outro pedido)
@@ -362,12 +364,15 @@
       try {
         const r = await post("/api/checkout", body, session?.access_token);
         store.set("bp_last_order", r.order);
+        try { localStorage.removeItem("bp_coupon"); } catch (_) {}
         store.set("bp_pending", { sig, url: r.url, order: r.order, t: Date.now() });
         location.href = r.url;
       } catch (err) { m.textContent = err.message; m.className = "form__msg err"; btn.disabled = false; summary(); }
     });
     summary();
     if (f.cep.value) loadShipping();
+    // cupom que veio no link de carrinho: já aplica
+    { const cp = store.get("bp_coupon", null); if (cp && !st.coupon) { $("#coCoupon").value = cp; $("#coCouponBtn").click(); } }
     // botão "voltar" do navegador saindo do Mercado Pago: a página volta do cache com o botão travado
     addEventListener("pageshow", (e) => { if (e.persisted) { $("#coPay").disabled = false; summary(); } });
   }

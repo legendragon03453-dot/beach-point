@@ -4,6 +4,7 @@ const { handler, readBody, send, query } = require("./_lib/http");
 const { sb } = require("./_lib/supabase");
 const bling = require("./_lib/bling");
 const { sendPurchase } = require("./_lib/meta");
+const { takeStock } = require("./_lib/shop");
 
 const mpFees = (p) => ({
   fee: Math.round((p.fee_details || []).reduce((a, f) => a + (Number(f.amount) || 0), 0) * 100) / 100,
@@ -62,17 +63,7 @@ module.exports = handler(async (req, res) => {
       const [c] = await sb(`/rest/v1/coupons?code=eq.${encodeURIComponent(order.coupon)}&select=uses`);
       if (c) await sb(`/rest/v1/coupons?code=eq.${encodeURIComponent(order.coupon)}`, { method: "PATCH", body: { uses: c.uses + 1 } });
     }
-    for (const it of order.items) {
-      const [p] = await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(it.slug)}&select=stock,variants`);
-      if (!p) continue;
-      const body = {};
-      if (p.stock !== null) body.stock = Math.max(0, p.stock - it.qty);
-      const v = it.variant && p.variants?.items?.find((x) => x.name === it.variant);
-      if (v && v.stock !== null && v.stock !== undefined) {
-        body.variants = { ...p.variants, items: p.variants.items.map((x) => (x === v ? { ...x, stock: Math.max(0, x.stock - it.qty) } : x)) };
-      }
-      if (Object.keys(body).length) await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(it.slug)}`, { method: "PATCH", body });
-    }
+    await takeStock(order.items);
     if (bling.configured() && (await bling.getSecret("bling"))) await bling.pushOrder({ ...order, ...patch }).catch((e) => console.error(e));
   }
   // API de Conversões do Meta (só quando pago; envia uma vez; falha não trava nada)

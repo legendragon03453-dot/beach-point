@@ -76,6 +76,25 @@
      CARRINHO (localStorage) + finalizar pelo WhatsApp
      ========================================================= */
   let cart = store.get("bp_cart", {});
+  // link de carrinho pronto (gerado no painel): ?sacola=slug:2,slug%3A%3Avariação:1&cupom=CODIGO&vendedor=CODIGO
+  {
+    const q = new URLSearchParams(location.search);
+    const raw = (location.search.match(/[?&]sacola=([^&#]*)/) || [])[1];
+    if (raw) {
+      const next = {};
+      raw.split(",").forEach((part) => {
+        const i = part.lastIndexOf(":");
+        try { const key = decodeURIComponent(i < 0 ? part : part.slice(0, i)); if (key) next[key] = Math.max(1, Math.min(20, parseInt(i < 0 ? "1" : part.slice(i + 1), 10) || 1)); } catch (e) {}
+      });
+      if (Object.keys(next).length) { cart = next; store.set("bp_cart", cart); }
+    }
+    if (q.get("cupom")) store.set("bp_coupon", q.get("cupom").trim().toUpperCase());
+    if (q.get("vendedor")) store.set("bp_seller", { code: q.get("vendedor").trim().toUpperCase(), t: Date.now() });
+    if (raw || q.has("cupom") || q.has("vendedor")) {
+      ["sacola", "cupom", "vendedor"].forEach((k) => q.delete(k));
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    }
+  }
   // item da sacola: "slug" ou "slug::variação" (ex.: raquete com peso e balance)
   function cartLine(key) {
     const i = key.indexOf("::");
@@ -467,6 +486,17 @@
   });
 
   $("#year").textContent = new Date().getFullYear();
+
+  /* botão flutuante do WhatsApp (todas as páginas da loja) */
+  if (!$(".wa-float")) {
+    const wa = document.createElement("a");
+    wa.className = "wa-float";
+    wa.href = `https://wa.me/${company.whatsapp || "5543998302091"}?text=${encodeURIComponent("Olá, Beach Point! Vim pelo site e quero ajuda.")}`;
+    wa.target = "_blank"; wa.rel = "noopener";
+    wa.setAttribute("aria-label", "Falar com a Beach Point no WhatsApp");
+    wa.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg><span>Fale conosco</span>';
+    document.body.appendChild(wa);
+  }
 
   /* API compartilhada com pages.js / animations.js */
   window.BPUI = { $, $$, P, brl, pix, pixFor, instText, pixRateOf, pixRateCart, off, norm, store, toast, pcard, miniCard, productHref, CAT_LABEL, addToCart, paintFavs, observeReveals, whatsappOrder, validEmail, getFavs: () => [...favs], getCart: () => ({ ...cart }), cartLine, cartEntries };

@@ -1,6 +1,7 @@
 /* rótulo curto da forma de pagamento (inclui o pagamento dividido em 2) */
 function payLabel(p) {
   p = p || {};
+  if (p.manual) return (p.label || (typeof PAY_METHODS !== "undefined" && PAY_METHODS[p.method]) || "Outro") + (p.installments > 1 ? ` ${p.installments}x` : "");
   if (p.method === "split") return (p.parts || []).map((x) => (x.method === "pix" ? "Pix" : "Cartão")).join(" + ") || "Dividido";
   return (p.method === "pix" ? "Pix" : "Cartão") + (p.installments > 1 ? ` ${p.installments}x` : "");
 }
@@ -154,35 +155,37 @@ ROUTES.dashboard = async (v) => {
    ========================================================= */
 ROUTES.pedidos = async (v, [openId]) => {
   const all = must(await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(1000));
-  let st = { status: "", q: "" };
+  let st = { status: "", q: "" }, shown = all;
+  const tagOf = (o) => `${isManual(o) ? `<span class="otag">manual</span>` : ""}${sellerOf(o) ? `<span class="otag otag--seller">${esc(sellerOf(o).name)}</span>` : ""}`;
   const thumbs = (o) => `<div class="thumbs">${o.items.slice(0, 3).map((i) => `<img src="${esc(absImg(i.image))}" alt="" title="${esc(i.qty + "x " + i.name)}" />`).join("")}${o.items.length > 3 ? `<span>+${o.items.length - 3}</span>` : ""}</div>`;
   const draw = () => {
     const q = slugify(st.q);
     const list = all.filter((o) => (!st.status || o.status === st.status) && (!q || slugify(`${o.number} ${o.customer?.name} ${o.customer?.email} ${o.customer?.cpf} ${o.customer?.phone} ${o.address?.city}`).includes(q)));
+    shown = list;
     const mode = viewMode("pedidos");
     $("#oList").className = mode === "grid" ? "ogrid" : "card card--flush";
     $("#oList").innerHTML = !list.length ? `<div class="empty">Nenhum pedido.</div>` : mode === "grid"
       ? list.map((o) => `
         <article class="ocard2" data-o="${o.id}">
-          <header><b>#${o.number}</b>${pill(o.status)}</header>
+          <header><b>#${o.number}</b>${tagOf(o)}${pill(o.status)}</header>
           <button class="who who--btn" data-cust="${esc(o.customer?.email || "")}"><span class="av">${esc(custName(o)[0].toUpperCase())}</span><div><b>${esc(custName(o))}</b><small>${esc(o.customer?.email || "")}</small></div></button>
-          <div class="ocard2__info"><span>${ic("chat")}${esc(o.customer?.phone || "-")}</span><span>${ic("pin")}${esc(o.address?.city || "-")}/${esc(o.address?.uf || "")}</span><span>${ic("card")}${payLabel(o.payment)}</span><span>${ic("truck")}${esc(o.shipping_service?.name || "-")}</span></div>
+          <div class="ocard2__info"><span>${ic("chat")}${esc(o.customer?.phone || "-")}</span><span>${ic("pin")}${o.address?.pickup ? "Retirada na loja" : `${esc(o.address?.city || "-")}/${esc(o.address?.uf || "")}`}</span><span>${ic("card")}${payLabel(o.payment)}</span><span>${ic("truck")}${esc(o.shipping_service?.name || "-")}</span></div>
           ${thumbs(o)}
           <footer><small>${fdate(o.created_at, true)}</small><b>${brl(o.total)}</b></footer>
         </article>`).join("")
       : `<table class="table table--click"><thead><tr><th>Pedido</th><th>Cliente</th><th>Contato</th><th>Entrega</th><th>Itens</th><th>Pagamento</th><th>Status</th><th>Total</th></tr></thead><tbody>
         ${list.map((o) => `<tr data-o="${o.id}">
-          <td><b>#${o.number}</b><small>${fdate(o.created_at, true)}</small></td>
+          <td><b>#${o.number}</b>${tagOf(o)}<small>${fdate(o.created_at, true)}</small></td>
           <td><button class="who who--btn" data-cust="${esc(o.customer?.email || "")}"><span class="av av--sm">${esc(custName(o)[0].toUpperCase())}</span><div><b>${esc(custName(o))}</b><small>${esc(o.customer?.email || "")}</small></div></button></td>
           <td>${esc(o.customer?.phone || "-")}<small>CPF ${esc(o.customer?.cpf || "-")}</small></td>
-          <td>${esc(o.address?.city || "-")}/${esc(o.address?.uf || "")}<small>${esc(o.shipping_service?.name || "")}${o.tracking ? " · " + esc(o.tracking) : ""}</small></td>
+          <td>${o.address?.pickup ? "Retirada" : `${esc(o.address?.city || "-")}/${esc(o.address?.uf || "")}`}<small>${o.address?.pickup ? "na loja" : esc(o.shipping_service?.name || "")}${o.tracking ? " · " + esc(o.tracking) : ""}</small></td>
           <td>${thumbs(o)}</td>
           <td>${payLabel(o.payment)}</td>
           <td>${pill(o.status)}</td><td><b>${brl(o.total)}</b></td></tr>`).join("")}
         </tbody></table>`;
   };
   const counts = Object.fromEntries(Object.keys(STATUS).map((s) => [s, all.filter((o) => o.status === s).length]));
-  v.innerHTML = head("Pedidos", `${all.length} pedidos`, `${viewToggle("pedidos")}<button class="btn" id="oCsv">${ic("upload")} Exportar CSV</button>`) + `
+  v.innerHTML = head("Pedidos", `${all.length} pedidos`, `${viewToggle("pedidos")}<button class="btn" id="oPrint" title="Imprime os pedidos da lista atual (filtro e busca)">${ic("file")} Imprimir</button><button class="btn" id="oCsv">${ic("upload")} Exportar CSV</button><button class="btn" id="oLink">${ic("link")} Link de carrinho</button><button class="btn btn--primary" id="oNew">${ic("plus")} Novo pedido</button>`) + `
     <div class="tabs">${[["", `Todos (${all.length})`], ...Object.entries(STATUS).map(([k, l]) => [k, `${l} (${counts[k]})`])].map(([k, l]) => `<button data-s="${k}" class="${k === "" ? "is-on" : ""}">${l}</button>`).join("")}</div>
     <div class="toolbar"><div class="searchbox">${ic("search")}<input class="input" placeholder="Buscar por número, nome, e-mail, CPF, telefone ou cidade" id="oQ" /></div></div>
     <div id="oList"></div>`;
@@ -195,7 +198,10 @@ ROUTES.pedidos = async (v, [openId]) => {
     if (c) { e.stopPropagation(); return customerPopup(c.dataset.cust); }
     const r = e.target.closest("[data-o]"); if (r) openOrder(all.find((o) => o.id === r.dataset.o), draw);
   };
-  $("#oCsv").onclick = () => csv("pedidos.csv", [["Pedido", "Data", "Status", "Cliente", "E-mail", "Telefone", "CPF", "Rua", "Número", "Bairro", "Cidade", "UF", "CEP", "Itens", "Subtotal", "Desconto", "Frete", "Total", "Pagamento", "Cupom", "Rastreio"], ...all.map((o) => [o.number, fdate(o.created_at, true), STATUS[o.status], o.customer?.name, o.customer?.email, o.customer?.phone, o.customer?.cpf, o.address?.street, o.address?.number, o.address?.district, o.address?.city, o.address?.uf, o.address?.cep, o.items.map((i) => `${i.qty}x ${i.name}${i.variant ? ` (${i.variant_label || "Variação"}: ${i.variant})` : ""}`).join(" | "), o.subtotal, o.discount, o.shipping, o.total, o.payment?.method, o.coupon, o.tracking])]);
+  $("#oNew").onclick = () => newOrder((id) => { location.hash = "#pedidos/" + id; });
+  $("#oLink").onclick = () => cartLink();
+  $("#oPrint").onclick = async () => { if (shown.length > 1 && !(await confirmDlg("Imprimir pedidos", `Imprimir os ${shown.length} pedidos da lista atual (um por folha)? Para imprimir só um, abra o pedido e use o botão Imprimir.`, "Imprimir", false))) return; printOrders(shown); };
+  $("#oCsv").onclick = () => csv("pedidos.csv", [["Pedido", "Data", "Status", "Cliente", "E-mail", "Telefone", "CPF", "Rua", "Número", "Bairro", "Cidade", "UF", "CEP", "Itens", "Subtotal", "Desconto", "Frete", "Total", "Pagamento", "Cupom", "Rastreio", "Canal", "Vendedor", "Comissão"], ...all.map((o) => [o.number, fdate(o.created_at, true), STATUS[o.status], o.customer?.name, o.customer?.email, o.customer?.phone, o.customer?.cpf, o.address?.street, o.address?.number, o.address?.district, o.address?.city, o.address?.uf, o.address?.cep, o.items.map((i) => `${i.qty}x ${i.name}${i.variant ? ` (${i.variant_label || "Variação"}: ${i.variant})` : ""}`).join(" | "), o.subtotal, o.discount, o.shipping, o.total, payLabel(o.payment), o.coupon, o.tracking, isManual(o) ? "Manual" : "Site", sellerOf(o)?.name || "", sellerOf(o) ? commOf(o) : ""])]);
   if (openId) { const o = all.find((x) => x.id === openId); if (o) openOrder(o, draw); }
 };
 /** Abre a ficha completa do cliente (mesma do CRM). */
@@ -205,22 +211,29 @@ async function customerPopup(email) {
   const c = all.find((x) => x.email === email.toLowerCase());
   if (c) openCustomer(c, () => {});
 }
-function openOrder(o, redraw) {
+async function openOrder(o, redraw) {
   const c = o.customer || {}, a = o.address || {}, p = o.payment || {};
+  await loadSellers().catch(() => (SELLERS = SELLERS || []));
+  const sel = sellerOf(o);
   const phone = (c.phone || "").replace(/\D/g, "");
   modal({
     title: `Pedido #${o.number}`, side: true,
     body: `
-      <div class="ostat">${pill(o.status)}<span>${fdate(o.created_at, true)}</span></div>
+      <div class="ostat">${pill(o.status)}${isManual(o) ? `<span class="otag">manual · ${esc(c.meta?.by || "")}</span>` : ""}<span>${fdate(o.created_at, true)}</span><button type="button" class="btn btn--sm" data-print>${ic("file")} Imprimir</button></div>
       <section class="osec"><h4>Itens</h4>${o.items.map((i) => `<div class="oitem"><img src="${esc(absImg(i.image))}" alt="" /><span><b>${esc(i.name)}</b>${i.variant ? `<small class="oitem__var">${esc(i.variant_label || "Variação")}: <b>${esc(i.variant)}</b></small>` : ""}<small>${i.qty} × ${brl(i.price)}</small></span><strong>${brl(i.qty * i.price)}</strong></div>`).join("")}
-        <dl class="ototal"><dt>Subtotal</dt><dd>${brl(o.subtotal)}</dd><dt>Descontos${o.coupon ? ` (${esc(o.coupon)})` : ""}</dt><dd>− ${brl(o.discount)}</dd><dt>Frete ${o.shipping_service ? `(${esc(o.shipping_service.name)}, ${o.shipping_service.days} dias)` : ""}</dt><dd>${brl(o.shipping)}</dd><dt><b>Total</b></dt><dd><b>${brl(o.total)}</b></dd></dl></section>
+        <dl class="ototal"><dt>Subtotal</dt><dd>${brl(o.subtotal)}</dd><dt>Descontos${o.coupon ? ` (${esc(o.coupon)})` : ""}</dt><dd>− ${brl(o.discount)}</dd><dt>Frete ${o.shipping_service ? `(${esc(o.shipping_service.name)}${o.shipping_service.days ? `, ${o.shipping_service.days} dias` : ""})` : ""}</dt><dd>${brl(o.shipping)}</dd><dt><b>Total</b></dt><dd><b>${brl(o.total)}</b></dd></dl></section>
       <section class="osec"><h4>Cliente</h4>
-        <button class="who who--btn who--card" data-cust="${esc(c.email || "")}"><span class="av">${esc((c.name || "?")[0].toUpperCase())}</span><div><b>${esc(c.name)}</b><small>${esc(c.email)} · ${esc(c.phone)} · CPF ${esc(c.cpf)}</small></div>${ic("right")}</button>
+        <button class="who who--btn who--card" data-cust="${esc(c.email || "")}"><span class="av">${esc((c.name || "?")[0].toUpperCase())}</span><div><b>${esc(c.name)}</b><small>${[c.email, c.phone, c.cpf ? "CPF " + c.cpf : ""].filter(Boolean).map(esc).join(" · ")}</small></div>${ic("right")}</button>
         <div class="btnrow">${phone ? `<a class="btn btn--sm" target="_blank" href="https://wa.me/55${phone.replace(/^55/, "")}?text=${encodeURIComponent(`Olá ${(c.name || "").split(" ")[0]}! Aqui é da Beach Point, sobre o seu pedido #${o.number}.`)}">${ic("chat")} WhatsApp</a>` : ""}<a class="btn btn--sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Seu pedido Beach Point #" + o.number)}">${ic("mail")} E-mail</a></div></section>
-      <section class="osec"><h4>Entrega</h4><p>${esc(a.street)}, ${esc(a.number)} ${esc(a.complement || "")}<br>${esc(a.district)} · ${esc(a.city)}/${esc(a.uf)} · CEP ${esc(a.cep)}</p></section>
+      <section class="osec"><h4>Entrega</h4><p>${a.pickup ? "<b>Retirada na loja</b>" : `${esc(a.street)}, ${esc(a.number)} ${esc(a.complement || "")}<br>${esc(a.district)} · ${esc(a.city)}/${esc(a.uf)} · CEP ${esc(a.cep)}`}</p></section>
       <section class="osec"><h4>Pagamento</h4><p>${p.method === "split"
         ? `Pagamento dividido em 2:<br>${(p.parts || []).map((x) => `${x.n}º · ${x.method === "pix" ? "Pix" : "Cartão"}${x.installments > 1 ? ` em ${x.installments}x` : ""} · <b>${brl(x.amount)}</b> · ${["approved", "authorized"].includes(x.status) ? "✅ aprovado" : x.status === "rejected" ? "❌ recusado" : x.status === "in_process" ? "em análise" : "aguardando"}${x.payment_id ? ` (MP ${esc(x.payment_id)})` : ""}`).join("<br>")}`
-        : `${p.method === "pix" ? "Pix" : "Cartão de crédito"}${p.installments > 1 ? ` em ${p.installments}x` : ""} · Mercado Pago ${esc(o.mp_payment_id || "")}<br>${p.status ? `Situação no Mercado Pago: <b>${esc(p.status)}</b> (${esc(p.detail || "")})` : "Ainda sem pagamento"}`}</p></section>
+        : p.manual && !o.mp_payment_id ? `${esc(payLabel(p))} · lançado no painel<br>${PAID.includes(o.status) ? "Pagamento confirmado" : "Ainda sem pagamento"}`
+        : `${p.manual ? esc(payLabel(p)) : p.method === "pix" ? "Pix" : "Cartão de crédito"}${!p.manual && p.installments > 1 ? ` em ${p.installments}x` : ""} · Mercado Pago ${esc(o.mp_payment_id || "")}<br>${p.status ? `Situação no Mercado Pago: <b>${esc(p.status)}</b> (${esc(p.detail || "")})` : "Ainda sem pagamento"}`}</p>
+        ${PAID.includes(o.status) || o.status === "refunded" || p.method === "split" ? "" : `<div class="btnrow">${p.link ? `<button type="button" class="btn btn--sm" data-paylink="${esc(p.link)}">${ic("link")} Ver link de pagamento</button>` : ""}<button type="button" class="btn btn--sm" data-newlink="pix">${ic("plus")} Link Pix</button><button type="button" class="btn btn--sm" data-newlink="card">${ic("plus")} Link cartão</button></div>`}</section>
+      <section class="osec"><h4>Vendedor</h4>
+        <select class="input" name="seller">${sellerOptions(sel?.id || "")}${sel && !(SELLERS || []).some((s) => s.id === sel.id) ? `<option value="${esc(sel.id)}" selected>${esc(sel.name)} (removido)</option>` : ""}</select>
+        ${sel ? `<p class="hint">Comissão de ${num(sel.rate)}% sobre ${brl(commBase(o))}: <b>${brl(commOf(o))}</b>${PAID.includes(o.status) ? "" : " (conta quando o pedido estiver pago)"}</p>` : ""}</section>
       <section class="osec form"><h4>Atualizar</h4>
         <label><span class="label">Status</span><select class="input" name="status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${k === o.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label><span class="label">Código de rastreio</span><input class="input" name="tracking" value="${esc(o.tracking)}" placeholder="Ex.: AA123456789BR" /></label>
@@ -230,12 +243,21 @@ function openOrder(o, redraw) {
     actions: [{ label: "Fechar" }, { label: "Salvar", onClick: async (m) => {
       const d = readForm(m);
       const patch = { status: d.status, tracking: d.tracking || null, notes: d.notes || null };
+      const wasPaid = PAID.includes(o.status);
       must(await sb.from("orders").update(patch).eq("id", o.id));
-      Object.assign(o, patch); redraw(); badges(); toast("Pedido atualizado");
+      Object.assign(o, patch);
+      if ((d.seller || "") !== (sel?.id || "")) { const r = await api("order_seller", { id: o.id, seller_id: d.seller || null }); o.customer = r.customer; }
+      // pedido manual que virou pago agora: baixa o estoque
+      if (!wasPaid && PAID.includes(d.status) && isManual(o)) await api("manual_paid", { id: o.id }).catch((e) => toast(e.message, "err"));
+      redraw(); badges(); toast("Pedido atualizado");
     } }],
     onOpen: (m) => {
       $("[data-bling]", m)?.addEventListener("click", () => guard(() => api("bling_push", { id: o.id }), "Pedido enviado ao Bling"));
       $("[data-cust]", m)?.addEventListener("click", (e) => customerPopup(e.currentTarget.dataset.cust));
+      $("[data-print]", m)?.addEventListener("click", () => printOrders([o]));
+      const share = (url) => shareLink({ title: `Link de pagamento · Pedido #${o.number}`, url, phone: c.phone, text: `Olá ${(c.name || "").split(" ")[0]}! Segue o link para pagar o seu pedido #${o.number} da Beach Point (${brl(o.total)}):` });
+      $("[data-paylink]", m)?.addEventListener("click", (e) => share(e.currentTarget.dataset.paylink));
+      $$("[data-newlink]", m).forEach((b) => b.addEventListener("click", () => guard(async () => { const r = await api("order_link", { id: o.id, method: b.dataset.newlink }); o.payment = { ...(o.payment || {}), link: r.url }; share(r.url); })));
     }
   });
 }

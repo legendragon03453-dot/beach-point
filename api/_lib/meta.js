@@ -61,6 +61,7 @@ async function sendPurchase(order) {
     if (!o || !PAID.includes(o.status)) return { skipped: true };
     const meta = o.customer?.meta || {};
     if (meta.capi?.sent_at) return { skipped: "already sent" };
+    if (meta.channel === "manual") return { skipped: "manual order" }; // venda lançada no painel não é conversão do site
     const isTestOrder = /\+teste/i.test(String(o.customer?.email || ""));
     const test = isTestOrder ? process.env.META_TEST_EVENT_CODE || "" : "";
     if (isTestOrder && !test) { console.log("[CAPI] pedido de teste sem META_TEST_EVENT_CODE, não enviado:", o.number); return { skipped: "test order without code" }; }

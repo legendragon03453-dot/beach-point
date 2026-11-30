@@ -697,6 +697,7 @@ const NAV = [
   ["dashboard", "Visão geral", "grid"],
   ["pedidos", "Pedidos", "receipt"],
   ["produtos", "Produtos", "box"],
+  ["vendedores", "Vendedores", "userplus"],
   ["cupons", "Cupons e ofertas", "tag"],
   ["Site"],
   ["paginas", "Páginas do site", "layout"],

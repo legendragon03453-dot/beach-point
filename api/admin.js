@@ -2,9 +2,23 @@
    exceto "me" e "claim" (o primeiro usuário a reivindicar vira administrador).
    POST { action, ... }  com Authorization: Bearer <token do Supabase> */
 const { handler, readBody, send, origin, fail } = require("./_lib/http");
-const { sb, userFromReq, isAdmin, getSecret } = require("./_lib/supabase");
+const { sb, userFromReq, isAdmin, getSecret, getContent } = require("./_lib/supabase");
 const bling = require("./_lib/bling");
-const { quoteShipping } = require("./_lib/shop");
+const { quoteShipping, round2, takeStock, getSellers, sellerStamp } = require("./_lib/shop");
+const { paymentLink } = require("./_lib/mp");
+
+const PAY_LABEL = { pix: "Pix", card: "Cartão", cash: "Dinheiro", transfer: "Transferência", link_pix: "Link Pix (Mercado Pago)", link_card: "Link cartão (Mercado Pago)", other: "Outro" };
+const PAID = ["paid", "preparing", "shipped", "delivered"];
+const clip = (v, n = 200) => String(v ?? "").trim().slice(0, n);
+
+/** Pedido pago lançado no painel: baixa o estoque uma única vez e manda ao Bling (se conectado). */
+async function manualPaid(o) {
+  if (o.payment?.stock_taken) return;
+  await takeStock(o.items);
+  const payment = { ...(o.payment || {}), stock_taken: true };
+  await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: { payment } });
+  if (bling.configured() && (await getSecret("bling")) && !o.bling_id) await bling.pushOrder({ ...o, payment }).catch((e) => console.error(e));
+}
 
 const AUTH = (p, opts = {}) => fetch(process.env.SUPABASE_URL + "/auth/v1" + p, { ...opts, headers: { apikey: process.env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY}`, "Content-Type": "application/json", ...(opts.headers || {}) } }).then((r) => r.json());
 
@@ -78,6 +92,118 @@ module.exports = handler(async (req, res) => {
     }
     case "bling_disconnect": {
       await sb("/rest/v1/secrets?key=eq.bling", { method: "DELETE" });
+      return send(res, 200, { ok: true });
+    }
+    /* ---------- vendedores (comissão) ---------- */
+    case "sellers": return send(res, 200, await getSellers());
+    case "seller_save": {
+      const x = b.seller || {};
+      const name = clip(x.name, 80);
+      if (!name) throw fail(400, "Informe o nome do vendedor.");
+      const rate = Number(x.rate);
+      if (!(rate >= 0 && rate <= 100)) throw fail(400, "Comissão entre 0 e 100%.");
+      const code = clip(x.code, 30).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const list = await getSellers();
+      if (code && list.some((s) => s.code === code && s.id !== x.id)) throw fail(400, `O código ${code} já é de outro vendedor.`);
+      const row = { id: x.id || Math.random().toString(36).slice(2, 10), name, code: code || null, phone: clip(x.phone, 30), email: clip(x.email, 120), rate, active: x.active !== false };
+      const next = list.some((s) => s.id === row.id) ? list.map((s) => (s.id === row.id ? row : s)) : [...list, row];
+      await sb("/rest/v1/secrets?on_conflict=key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: [{ key: "sellers", value: next, updated_at: new Date().toISOString() }] });
+      return send(res, 200, row);
+    }
+    case "seller_remove": {
+      const next = (await getSellers()).filter((s) => s.id !== b.id);
+      await sb("/rest/v1/secrets?on_conflict=key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: [{ key: "sellers", value: next, updated_at: new Date().toISOString() }] });
+      return send(res, 200, { ok: true });
+    }
+    case "order_seller": {
+      const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(b.id)}&select=id,customer`);
+      if (!o) throw fail(404, "Pedido não encontrado.");
+      const s = b.seller_id ? (await getSellers()).find((x) => x.id === b.seller_id) : null;
+      if (b.seller_id && !s) throw fail(404, "Vendedor não encontrado.");
+      const customer = { ...(o.customer || {}), meta: { ...(o.customer?.meta || {}), seller: sellerStamp(s) } };
+      await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: { customer } });
+      return send(res, 200, { customer });
+    }
+
+    /* ---------- pedido manual (como na Loja Integrada / Shopify) ---------- */
+    case "manual_order": {
+      const c = b.customer || {}, a = b.address || {}, pay = b.pay || {};
+      if (!clip(c.name)) throw fail(400, "Informe o nome do cliente.");
+      const email = clip(c.email, 160).toLowerCase();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw fail(400, "E-mail do cliente inválido.");
+      const pickup = !!b.pickup;
+      if (!pickup && (!a.cep || !a.street || !a.city || !a.uf)) throw fail(400, "Preencha o endereço de entrega ou marque retirada na loja.");
+      const method = PAY_LABEL[pay.method] ? pay.method : "other";
+      const isLink = method.startsWith("link_");
+      if (isLink && !email) throw fail(400, "Para gerar o link do Mercado Pago, informe o e-mail do cliente.");
+
+      // itens: preço do banco, mas o vendedor pode ajustar o valor unitário
+      const raw = (b.items || []).map((i) => ({ slug: String(i.slug || ""), variant: i.variant ? String(i.variant) : "", qty: Math.max(1, Math.min(999, parseInt(i.qty, 10) || 1)), price: i.price })).filter((i) => i.slug);
+      if (!raw.length) throw fail(400, "Adicione pelo menos um produto.");
+      const slugs = [...new Set(raw.map((i) => `"${i.slug.replace(/"/g, "")}"`))].join(",");
+      const rows = await sb(`/rest/v1/products?slug=in.(${encodeURIComponent(slugs)})&select=slug,name,price,images,bling_id,variants`);
+      const map = Object.fromEntries(rows.map((r) => [r.slug, r]));
+      const lines = raw.map((i) => {
+        const p = map[i.slug];
+        if (!p) throw fail(400, `Produto não encontrado: ${i.slug}`);
+        const vs = p.variants?.items || [];
+        const v = vs.length ? vs.find((x) => x.name === i.variant) : null;
+        if (vs.length && !v) throw fail(400, `Escolha ${(p.variants.label || "a variação").toLowerCase()} de ${p.name}.`);
+        const def = v && v.price != null ? Number(v.price) : Number(p.price);
+        const price = i.price !== undefined && i.price !== null && i.price !== "" && Number(i.price) >= 0 ? round2(Number(i.price)) : def;
+        return { slug: p.slug, name: p.name, ...(v ? { variant: v.name, variant_label: p.variants.label || "Variação" } : {}), qty: i.qty, price, ...(price !== def ? { list_price: def } : {}), image: p.images?.[0] || null, bling_id: p.bling_id };
+      });
+      const subtotal = round2(lines.reduce((s, l) => s + l.price * l.qty, 0));
+      const discount = round2(Math.min(subtotal, Math.max(0, Number(b.discount) || 0)));
+      const shipping = round2(Math.max(0, Number(b.shipping?.price) || 0));
+      const total = round2(subtotal - discount + shipping);
+      const seller = b.seller_id ? (await getSellers()).find((x) => x.id === b.seller_id) : null;
+      const paid = !!b.paid && !isLink;
+
+      // liga ao cadastro do cliente (aparece em "Minha conta"), se ele já tiver conta
+      let userId = null;
+      if (email) {
+        const list = await AUTH(`/admin/users?per_page=1000`).catch(() => ({}));
+        userId = (list.users || []).find((u) => (u.email || "").toLowerCase() === email)?.id || null;
+      }
+      const [order] = await sb("/rest/v1/orders", {
+        method: "POST", headers: { Prefer: "return=representation" },
+        body: {
+          user_id: userId,
+          status: paid ? "paid" : "pending",
+          customer: { name: clip(c.name, 120), email, phone: clip(c.phone, 30), cpf: clip(c.cpf, 20), meta: { channel: "manual", by: user.email, at: new Date().toISOString(), seller: sellerStamp(seller) } },
+          address: pickup ? { pickup: true } : { cep: clip(a.cep, 9), street: clip(a.street), number: clip(a.number, 20), complement: clip(a.complement), district: clip(a.district, 80), city: clip(a.city, 80), uf: clip(a.uf, 2).toUpperCase() },
+          items: lines, subtotal, discount, shipping, total, coupon: null,
+          shipping_service: { id: "manual", name: pickup ? "Retirada na loja" : clip(b.shipping?.name, 60) || "Frete combinado", company: null, days: Number(b.shipping?.days) || null, cost: b.shipping?.cost != null ? Number(b.shipping.cost) : shipping },
+          payment: { method, label: PAY_LABEL[method], manual: true, installments: Math.max(1, parseInt(pay.installments, 10) || 1), pix_discount: 0, ...(paid ? { status: "approved", date: new Date().toISOString(), paid_amount: total } : {}) },
+          notes: clip(b.notes, 2000) || null
+        }
+      });
+      let url = null;
+      if (isLink) {
+        const store = (await getContent("store")) || {};
+        const l = await paymentLink(order, { base: origin(req), method: method === "link_pix" ? "pix" : "card", installments: Number(store.installments) || 10 });
+        url = l.url;
+        await sb(`/rest/v1/orders?id=eq.${order.id}`, { method: "PATCH", body: { mp_preference_id: l.id, payment: { ...order.payment, link: url } } });
+      }
+      if (paid) await manualPaid(order).catch((e) => console.error(e));
+      return send(res, 200, { id: order.id, number: order.number, total, url });
+    }
+    case "order_link": {
+      const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(b.id)}&select=*`);
+      if (!o) throw fail(404, "Pedido não encontrado.");
+      if (PAID.includes(o.status)) throw fail(400, "Esse pedido já está pago.");
+      if (!o.customer?.email) throw fail(400, "O pedido não tem e-mail do cliente.");
+      const store = (await getContent("store")) || {};
+      const l = await paymentLink(o, { base: origin(req), method: b.method === "pix" ? "pix" : "card", installments: Number(store.installments) || 10 });
+      await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: { mp_preference_id: l.id, payment: { ...(o.payment || {}), link: l.url } } });
+      return send(res, 200, { url: l.url });
+    }
+    case "manual_paid": {
+      const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(b.id)}&select=*`);
+      if (!o) throw fail(404, "Pedido não encontrado.");
+      if (o.customer?.meta?.channel !== "manual" || !PAID.includes(o.status)) return send(res, 200, { skipped: true });
+      await manualPaid(o);
       return send(res, 200, { ok: true });
     }
     default: throw fail(400, "Ação desconhecida.");
