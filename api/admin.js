@@ -250,6 +250,34 @@ module.exports = handler(async (req, res) => {
       if (full && PAID.includes(upd.status)) await manualPaid(upd).catch((e) => console.error(e));
       return send(res, 200, { order: upd, url, full });
     }
+    /* ---------- mudar o endereço (slug) de um produto ----------
+       Atualiza avaliações, seções do site que citam o produto e pedidos não pagos,
+       e guarda o endereço antigo em attrs.old_slugs (links velhos redirecionam). */
+    case "product_rename": {
+      const from = String(b.from || "");
+      const to = String(b.to || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+      if (!to) throw fail(400, "Endereço inválido. Use letras, números e hífen.");
+      if (to === from) return send(res, 200, { slug: to });
+      const [p] = await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(from)}&select=id,slug,attrs`);
+      if (!p) throw fail(404, "Produto não encontrado.");
+      const [taken] = await sb(`/rest/v1/products?slug=eq.${encodeURIComponent(to)}&select=id`);
+      if (taken) throw fail(400, `Já existe um produto com o endereço "${to}".`);
+      const old = [...new Set([...(p.attrs?.old_slugs || []), from])].filter((x) => x !== to).slice(-10);
+      await sb(`/rest/v1/products?id=eq.${p.id}`, { method: "PATCH", body: { slug: to, attrs: { ...(p.attrs || {}), old_slugs: old } } });
+      // outros produtos que tinham esse endereço como antigo deixam de ter (evita redirecionar errado)
+      await sb(`/rest/v1/reviews?product_slug=eq.${encodeURIComponent(from)}`, { method: "PATCH", body: { product_slug: to } }).catch((e) => console.error(e));
+      // seções do site (vitrines, coleções, menus) guardam o slug como texto
+      const needle = JSON.stringify(from);
+      for (const row of await sb(`/rest/v1/site_content?select=key,value`)) {
+        const txt = JSON.stringify(row.value);
+        if (!txt.includes(needle)) continue;
+        await sb(`/rest/v1/site_content?key=eq.${encodeURIComponent(row.key)}`, { method: "PATCH", body: { value: JSON.parse(txt.split(needle).join(JSON.stringify(to))) } });
+      }
+      // pedidos ainda não pagos: o estoque baixa pelo slug na hora do pagamento
+      const pend = await sb(`/rest/v1/orders?status=eq.pending&items=cs.${encodeURIComponent(JSON.stringify([{ slug: from }]))}&select=id,items`).catch(() => []);
+      for (const o of pend) await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: { items: o.items.map((i) => (i.slug === from ? { ...i, slug: to } : i)) } });
+      return send(res, 200, { slug: to, old });
+    }
     case "order_link": {
       const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(b.id)}&select=*`);
       if (!o) throw fail(404, "Pedido não encontrado.");

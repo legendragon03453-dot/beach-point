@@ -383,3 +383,8 @@ body[data-route="paginas"] .main { padding: 0; }
   .pspick__row { grid-template-columns: 40px minmax(0, 1fr); }
   .pspick__row select.input, .pspick__row .btn { grid-column: 2; justify-self: start; }
 }
+
+/* endereço (slug) do produto */
+.slugrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.slugrow__pre { color: var(--mut); font-size: 12px; white-space: nowrap; }
+.slugrow .input { flex: 1 1 180px; width: auto; }

@@ -186,6 +186,8 @@
   if (page === "produto") {
     const slug = params.get("p");
     const p = P[slug];
+    // endereço antigo (produto renomeado no painel): vai para o novo
+    if (!p) { const n = Object.values(P).find((x) => (x.attrs?.old_slugs || []).includes(slug)); if (n) { params.set("p", n.slug); location.replace(`produto.html?${params}`); return; } }
     const root = $("#pd");
     if (!p) {
       root.innerHTML = `<div class="empty empty--big"><b>Produto não encontrado</b><p>O produto que você procura não está disponível ou mudou de endereço.</p><a class="btn btn--dark" href="produtos.html">Ver todos os produtos</a></div>`;

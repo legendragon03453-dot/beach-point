@@ -18,7 +18,12 @@
     },
     {
       "src": "api/*.js",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "produto.html"
+        ]
+      }
     }
   ],
   "routes": [
@@ -46,6 +51,10 @@
     {
       "src": "/admin/?",
       "dest": "/admin/index.html"
+    },
+    {
+      "src": "/produto(?:\\.html)?/?",
+      "dest": "/api/produto.js"
     },
     {
       "src": "/api/painel/pedidos/?",

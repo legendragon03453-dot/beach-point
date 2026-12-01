@@ -61,7 +61,7 @@ ROUTES.produtos = async (v, [sub, slugArg]) => {
     if (e.target.closest("[data-feat]")) return guard(() => patch(p, { featured: !p.featured }), p.featured ? "Destaque removido" : "Produto em destaque");
     if (e.target.closest("[data-more]")) {
       modal({ title: esc(p.name), body: `<div class="menu"><a class="btn btn--block" target="_blank" href="/produto.html?p=${encodeURIComponent(p.slug)}">${ic("external")} Ver na loja</a><button class="btn btn--block" data-dup>${ic("copy")} Duplicar</button><button class="btn btn--block btn--danger" data-del>${ic("trash")} Excluir</button></div>`, onOpen: (m, close) => {
-        $("[data-dup]", m).onclick = () => guard(async () => { const { id, created_at, updated_at, ...rest } = p; let slug = p.slug + "-copia"; while (prodBySlug(slug)) slug += "-2"; must(await sb.from("products").insert({ ...rest, slug, name: p.name + " (cópia)", active: false })); await loadProducts(true); draw(); close(); }, "Produto duplicado (oculto)");
+        $("[data-dup]", m).onclick = async () => { close(); const name = await askText("Duplicar produto", "Nome do produto novo (o endereço do link sai desse nome)", p.name + " (cópia)"); if (!name) return; guard(async () => { const { id, created_at, updated_at, ...rest } = p; let slug = slugify(name) || p.slug + "-copia"; while (prodBySlug(slug)) slug += "-2"; const attrs = { ...(rest.attrs || {}) }; delete attrs.old_slugs; must(await sb.from("products").insert({ ...rest, attrs, slug, name, active: false })); await loadProducts(true); location.hash = `produtos/editar/${encodeURIComponent(slug)}`; }, "Produto duplicado (oculto até você ativar)"); };
         $("[data-del]", m).onclick = async () => { if (await confirmDlg("Excluir produto?", `"${esc(p.name)}" sai da loja definitivamente. Para só esconder, desligue "Visível".`, "Excluir")) guard(async () => { must(await sb.from("products").delete().eq("id", p.id)); await loadProducts(true); draw(); close(); }, "Produto excluído"); };
       } });
     }
@@ -280,7 +280,7 @@ async function productEditor(v, slug) {
         <label class="check"><input type="checkbox" name="active" ${draft.active ? "checked" : ""} /> Visível na loja</label>
         <label class="check"><input type="checkbox" name="featured" ${draft.featured ? "checked" : ""} /> Destaque (primeiro da lista)</label>
         <label><span class="label">Relevância</span><input class="input" type="number" name="relevance" value="${draft.relevance}" /></label>
-        <label><span class="label">Endereço (slug)</span><input class="input" name="slug" value="${esc(draft.slug)}" ${orig ? "readonly" : ""} placeholder="gerado pelo nome" /></label>
+        <label class="span2"><span class="label">Endereço do produto (aparece no link)</span><div class="slugrow"><span class="slugrow__pre">beachpoint.com.br/produto.html?p=</span><input class="input" name="slug" value="${esc(draft.slug)}" placeholder="gerado pelo nome" />${orig ? `<button type="button" class="btn btn--sm" data-slugname title="Gerar o endereço a partir do nome do produto">Usar o nome</button><button type="button" class="btn btn--sm" data-copylink>${ic("copy")} Copiar link</button>` : ""}</div><small class="hint">Só letras, números e hífen. Se mudar, os links antigos continuam funcionando (vão para o novo endereço). Ao mandar o link no WhatsApp aparece a foto, o nome e o preço.</small></label>
       </div></section>
       <section class="card"><h3>Frete e integração</h3><div class="fgrid">
         <label><span class="label">Peso (kg)</span><input class="input" type="number" step="0.01" name="weight_kg" value="${draft.weight_kg}" /></label>
@@ -315,6 +315,8 @@ async function productEditor(v, slug) {
     f.addEventListener("input", onEdit); f.addEventListener("change", onEdit);
     wireVars(f);
     f.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-slugname]")) { f.slug.value = slugify(f.name.value); f.slug.dispatchEvent(new Event("input", { bubbles: true })); return; }
+      if (e.target.closest("[data-copylink]")) return copyProductLink(f.slug.value);
       if (e.target.closest("[data-gadd]")) return addImages();
       const it = e.target.closest(".gal__item"); if (!it) return;
       const i = +it.dataset.i;
@@ -325,6 +327,13 @@ async function productEditor(v, slug) {
     });
     // os botões do editor de texto/listas também mudam o conteúdo
     f.addEventListener("click", (e) => { if (e.target.closest(".rte-bar, [data-ladd], [data-ldel], [data-lup], [data-ldown], [data-vbulk], [data-vpreset]")) setTimeout(onEdit, 30); });
+  }
+
+  function copyProductLink(cur) {
+    if (!orig) return toast("Salve o produto primeiro.", "err");
+    if (slugify(cur || "") !== orig.slug) return toast("Você mudou o endereço: salve o produto antes de copiar o link novo.", "warn");
+    const u = `${location.origin}/produto.html?p=${encodeURIComponent(orig.slug)}`;
+    navigator.clipboard.writeText(u).then(() => toast("Link copiado: " + u), () => askText("Copie o link", "Link do produto", u));
   }
 
   /* ---------- layouts ---------- */
@@ -347,6 +356,7 @@ async function productEditor(v, slug) {
           <button class="btn btn--sm" data-qmodal="vars">${ic("tag")} Variações${draft.variants?.items?.length ? ` (${draft.variants.items.length})` : ""}</button>
           <button class="btn btn--sm" data-qmodal="attrs">${ic("tag")} Características</button>
           <button class="btn btn--sm" data-qmodal="ship">${ic("truck")} Frete e integração</button>
+          <button class="btn btn--sm" data-qmodal="link">${ic("link")} Endereço e link</button>
         </div>
         <div id="pePrev"></div>`;
       mountPreview($("#pePrev"));
@@ -358,6 +368,15 @@ async function productEditor(v, slug) {
       });
       $(".pe__quick").addEventListener("click", (e) => {
         const q = e.target.closest("[data-qmodal]"); if (!q) return;
+        if (q.dataset.qmodal === "link") return modal({ title: "Endereço e link do produto",
+          body: `<form class="form"><label><span class="label">Endereço (aparece no link)</span><div class="slugrow"><span class="slugrow__pre">beachpoint.com.br/produto.html?p=</span><input class="input" name="slug" value="${esc(draft.slug || "")}" placeholder="gerado pelo nome" /></div></label>
+            <p class="hint">Só letras, números e hífen. Se mudar, os links antigos continuam funcionando (vão para o novo endereço). Ao mandar o link no WhatsApp aparece a foto, o nome e o preço.</p>
+            <div class="btnrow"><button type="button" class="btn btn--sm" data-slugname>Usar o nome do produto</button>${orig ? `<button type="button" class="btn btn--sm" data-copylink>${ic("copy")} Copiar link</button>` : ""}</div></form>`,
+          onOpen: (m) => {
+            $("[data-slugname]", m).onclick = () => { $('[name="slug"]', m).value = slugify(draft.name || ""); };
+            $("[data-copylink]", m)?.addEventListener("click", () => copyProductLink($('[name="slug"]', m).value));
+          },
+          actions: [{ label: "Cancelar" }, { label: "Aplicar", onClick: (m) => { const v = slugify($('[name="slug"]', m).value); if (!v) throw new Error("Informe o endereço."); if (v !== draft.slug) { draft.slug = v; setDirty(); toast("Clique em Salvar para trocar o endereço.", "warn"); } } }] });
         if (q.dataset.qmodal === "vars") return modal({ title: "Variações", wide: true, body: `<form class="form"><p class="hint">Ex.: o peso e o balance de cada raquete, ou os tamanhos de uma roupa. Com variações, o cliente precisa escolher uma antes de comprar. Remova todas as opções se o produto não tiver.</p>${varsUI(draft.variants)}</form>`, onOpen: (m) => wireVars(m), actions: [{ label: "Cancelar" }, { label: "Aplicar", onClick: (m) => { const d = readForm(m); const v = { label: (d.variants_label || "").trim(), items: d.variants_items || [] }; cleanVariants(v); draft.variants = v; setDirty(); q.innerHTML = `${ic("tag")} Variações${v.items.filter((x) => String(x.name || "").trim()).length ? ` (${v.items.filter((x) => String(x.name || "").trim()).length})` : ""}`; refresh?.(); } }] });
         if (q.dataset.qmodal === "attrs") modal({ title: "Características", body: `<form class="form">${attrsUI()}</form>`, actions: [{ label: "Cancelar" }, { label: "Aplicar", onClick: (m) => { const d = readForm(m); const attrs = draft.attrs?.pix_price > 0 ? { pix_price: draft.attrs.pix_price } : {}; Object.entries(ATTRS).forEach(([k, a]) => { const val = d["attr_" + k]; if (a.multi ? val?.length : val) attrs[k] = val; }); draft.attrs = attrs; setDirty(); } }] });
         else modal({ title: "Frete e integração", body: `<form class="form fgrid"><label><span class="label">Peso (kg)</span><input class="input" type="number" step="0.01" name="weight_kg" value="${draft.weight_kg}" /></label><label><span class="label">Altura (cm)</span><input class="input" type="number" name="h" value="${draft.dims.h}" /></label><label><span class="label">Largura (cm)</span><input class="input" type="number" name="w" value="${draft.dims.w}" /></label><label><span class="label">Comprimento (cm)</span><input class="input" type="number" name="l" value="${draft.dims.l}" /></label><label class="span2"><span class="label">Link externo</span><input class="input" name="external_url" value="${esc(draft.external_url)}" /></label><label><span class="label">ID no Bling</span><input class="input" name="bling_id" value="${esc(draft.bling_id)}" /></label></form>`, actions: [{ label: "Cancelar" }, { label: "Aplicar", onClick: (m) => { const d = readForm(m); Object.assign(draft, { weight_kg: d.weight_kg || 0.5, dims: { h: d.h || 10, w: d.w || 30, l: d.l || 60 }, external_url: d.external_url, bling_id: d.bling_id }); setDirty(); } }] });
@@ -376,11 +395,21 @@ async function productEditor(v, slug) {
     const row = {
       name: draft.name.trim(), brand: (draft.brand || "").trim(), cat: draft.cat, tag: draft.tag || null, price: draft.price || 0, old_price: draft.old_price || null,
       stock: draft.stock === "" ? null : draft.stock, relevance: draft.relevance || 0, active: !!draft.active, featured: !!draft.featured, description: draft.description || null,
-      specs: (draft.specs || []).filter((s) => s.k), attrs: draft.attrs || {}, images: draft.images, weight_kg: draft.weight_kg || 0.5, dims: draft.dims,
+      specs: (draft.specs || []).filter((s) => s.k), attrs: { ...(draft.attrs || {}), ...(orig?.attrs?.old_slugs ? { old_slugs: orig.attrs.old_slugs } : {}) }, images: draft.images, weight_kg: draft.weight_kg || 0.5, dims: draft.dims,
       external_url: draft.external_url || null, bling_id: draft.bling_id || null, shopify_id: (draft.shopify_id || "").trim() || null, variants: cleanVariants(draft.variants)
     };
-    if (orig) must(await sb.from("products").update(row).eq("id", orig.id));
-    else {
+    if (orig) {
+      must(await sb.from("products").update(row).eq("id", orig.id));
+      const want = slugify(draft.slug || "");
+      if (want && want !== orig.slug) {
+        const r = await api("product_rename", { from: orig.slug, to: want });
+        content.cache = {};
+        await loadProducts(true);
+        setDirty(false);
+        location.hash = `produtos/editar/${encodeURIComponent(r.slug)}`;
+        return;
+      }
+    } else {
       row.slug = slugify(draft.slug || draft.name); if (prodBySlug(row.slug)) row.slug += "-" + uid().slice(0, 4);
       row.sort = Math.max(0, ...PRODUCTS.map((x) => x.sort)) + 1;
       must(await sb.from("products").insert(row));
