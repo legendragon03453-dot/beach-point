@@ -342,7 +342,9 @@ body[data-route="paginas"] .main { padding: 0; }
 /* ---------- vendas: pedido manual, link de carrinho, vendedores ---------- */
 .otag { display: inline-block; margin: 0 6px; padding: 1px 8px; border-radius: 99px; background: #eef1ea; color: var(--ink2); font-size: 11px; font-weight: 600; vertical-align: middle; }
 .otag--seller { background: #e8effc; color: #1e4fa3; }
-.ostat .btn { margin-left: auto; }
+.ostat__act { margin-left: auto; display: flex; gap: 6px; }
+.mo__lock { grid-column: 1 / -1; }
+.mo--locked .moline .input:disabled, .mo--locked .input:disabled { background: var(--soft); color: var(--mut); }
 .mo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .mo .card { margin-bottom: 12px; }
 .mo__side .ototal { margin: 0 0 14px; }

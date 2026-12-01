@@ -219,7 +219,8 @@ async function openOrder(o, redraw) {
   modal({
     title: `Pedido #${o.number}`, side: true,
     body: `
-      <div class="ostat">${pill(o.status)}${isManual(o) ? `<span class="otag">manual · ${esc(c.meta?.by || "")}</span>` : ""}<span>${fdate(o.created_at, true)}</span><button type="button" class="btn btn--sm" data-print>${ic("file")} Imprimir</button></div>
+      <div class="ostat">${pill(o.status)}${isManual(o) ? `<span class="otag">manual · ${esc(c.meta?.by || "")}</span>` : ""}<span>${fdate(o.created_at, true)}</span><span class="ostat__act"><button type="button" class="btn btn--sm" data-edit>${ic("pen")} Editar</button><button type="button" class="btn btn--sm" data-print>${ic("file")} Imprimir</button></span></div>
+      ${(c.meta?.edits || []).length ? `<p class="hint">Editado por ${esc(c.meta.edits.at(-1).by)} em ${fdate(c.meta.edits.at(-1).at, true)}${c.meta.edits.length > 1 ? ` (${c.meta.edits.length} edições)` : ""}</p>` : ""}
       <section class="osec"><h4>Itens</h4>${o.items.map((i) => `<div class="oitem"><img src="${esc(absImg(i.image))}" alt="" /><span><b>${esc(i.name)}</b>${i.variant ? `<small class="oitem__var">${esc(i.variant_label || "Variação")}: <b>${esc(i.variant)}</b></small>` : ""}<small>${i.qty} × ${brl(i.price)}</small></span><strong>${brl(i.qty * i.price)}</strong></div>`).join("")}
         <dl class="ototal"><dt>Subtotal</dt><dd>${brl(o.subtotal)}</dd><dt>Descontos${o.coupon ? ` (${esc(o.coupon)})` : ""}</dt><dd>− ${brl(o.discount)}</dd><dt>Frete ${o.shipping_service ? `(${esc(o.shipping_service.name)}${o.shipping_service.days ? `, ${o.shipping_service.days} dias` : ""})` : ""}</dt><dd>${brl(o.shipping)}</dd><dt><b>Total</b></dt><dd><b>${brl(o.total)}</b></dd></dl></section>
       <section class="osec"><h4>Cliente</h4>
@@ -251,7 +252,8 @@ async function openOrder(o, redraw) {
       if (!wasPaid && PAID.includes(d.status) && isManual(o)) await api("manual_paid", { id: o.id }).catch((e) => toast(e.message, "err"));
       redraw(); badges(); toast("Pedido atualizado");
     } }],
-    onOpen: (m) => {
+    onOpen: (m, close) => {
+      $("[data-edit]", m)?.addEventListener("click", () => { close(); newOrder((u) => { Object.assign(o, u); redraw(); openOrder(o, redraw); }, o); });
       $("[data-bling]", m)?.addEventListener("click", () => guard(() => api("bling_push", { id: o.id }), "Pedido enviado ao Bling"));
       $("[data-cust]", m)?.addEventListener("click", (e) => customerPopup(e.currentTarget.dataset.cust));
       $("[data-print]", m)?.addEventListener("click", () => printOrders([o]));

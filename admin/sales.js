@@ -45,13 +45,18 @@ function productSearch(box, onPick) {
 /* =========================================================
    PEDIDO MANUAL
    ========================================================= */
-async function newOrder(done) {
+/* novo pedido manual, ou edição de um pedido existente (edit = pedido).
+   Pedido manual não pago: edita tudo. Pago / do site: só cliente, entrega, vendedor e observações. */
+async function newOrder(done, edit) {
   await loadSellers();
   const customers = await buildCustomers().catch(() => []);
-  const st = { lines: [] };
+  const full = !edit || (isManual(edit) && !PAID.includes(edit.status) && edit.status !== "refunded");
+  const st = { lines: edit ? edit.items.map((i) => ({ slug: i.slug, variant: i.variant || "", qty: i.qty, price: Number(i.price), list: Number(i.list_price ?? i.price) })) : [] };
+  const sel0 = edit ? sellerOf(edit) : null;
   modal({
-    title: "Novo pedido manual", wide: true,
-    body: `<form class="form mo" data-mo onsubmit="return false">
+    title: edit ? `Editar pedido #${edit.number}` : "Novo pedido manual", wide: true,
+    body: `<form class="form mo${full ? "" : " mo--locked"}" data-mo onsubmit="return false">
+      ${edit && !full ? `<div class="tipbox mo__lock">${ic("alert")}<div><b>Valores travados</b><p>${isManual(edit) ? "Esse pedido já foi pago" : "Esse pedido veio do site e foi pago pelo Mercado Pago"}: dá para corrigir cliente, endereço, forma de envio, vendedor e observações. Produtos, preços, desconto e frete não mudam (o valor já foi cobrado). Para trocar produtos, cancele e crie um pedido novo.</p></div></div>` : ""}
       <div class="mo__main">
         <section class="card"><h3>Produtos</h3><div data-psearch></div><div class="molines" data-lines></div></section>
         <section class="card"><h3>Cliente</h3>
@@ -94,13 +99,13 @@ async function newOrder(done) {
           <p class="hint" data-payhint></p>
         </section>
         <section class="card"><h3>Vendedor</h3>
-          <select class="input" name="seller">${sellerOptions("")}</select>
+          <select class="input" name="seller">${sellerOptions(sel0?.id || "")}${sel0 && !(SELLERS || []).some((x) => x.id === sel0.id) ? `<option value="${esc(sel0.id)}" selected>${esc(sel0.name)} (removido)</option>` : ""}</select>
           ${SELLERS.length ? "" : `<p class="hint">Cadastre vendedores em <a class="link" href="#vendedores">Vendedores</a>.</p>`}
         </section>
         <section class="card"><h3>Observações</h3><textarea class="input" name="notes" rows="3" placeholder="Visível só no painel e na impressão"></textarea></section>
       </aside>
     </form>`,
-    actions: [{ label: "Cancelar" }, { label: "Criar pedido", onClick: async (m) => {
+    actions: [{ label: "Cancelar" }, { label: edit ? "Salvar alterações" : "Criar pedido", onClick: async (m) => {
       const f = $("[data-mo]", m), d = readForm(f);
       if (!st.lines.length) throw new Error("Adicione pelo menos um produto.");
       const body = {
@@ -115,6 +120,13 @@ async function newOrder(done) {
         seller_id: d.seller || null,
         notes: d.notes
       };
+      if (edit) {
+        const r = await api("order_edit", { id: edit.id, ...body });
+        toast(`Pedido #${edit.number} atualizado`);
+        if (r.url) shareLink({ title: `Novo link de pagamento · Pedido #${edit.number}`, url: r.url, phone: d.c_phone, text: `Olá ${(d.c_name || "").split(" ")[0]}! Atualizamos o seu pedido #${edit.number} da Beach Point. Segue o link para pagar o valor certo (${brl(r.order.total)}):` });
+        badges(); done?.(r.order);
+        return;
+      }
       const r = await api("manual_order", body);
       toast(`Pedido #${r.number} criado`);
       if (r.url) shareLink({ title: `Link de pagamento · Pedido #${r.number}`, url: r.url, phone: d.c_phone, text: `Olá ${(d.c_name || "").split(" ")[0]}! Segue o link para pagar o seu pedido #${r.number} da Beach Point (${brl(r.total)}):` });
@@ -173,7 +185,7 @@ async function newOrder(done) {
         if (e.target.name === "cep") {
           const cep = e.target.value.replace(/\D/g, "").slice(0, 8);
           e.target.value = cep.length > 5 ? cep.slice(0, 5) + "-" + cep.slice(5) : cep;
-          if (cep.length === 8) fetch(`https://viacep.com.br/ws/${cep}/json/`).then((r) => r.json()).then((a) => { if (a.erro) return; f.street.value ||= a.logradouro || ""; f.district.value ||= a.bairro || ""; f.city.value = a.localidade || ""; f.uf.value = a.uf || ""; f.number.focus(); }).catch(() => {});
+          if (cep.length === 8) fetch(`https://viacep.com.br/ws/${cep}/json/`).then((r) => r.json()).then((a) => { if (a.erro) return; if (a.logradouro) f.street.value = a.logradouro; if (a.bairro) f.district.value = a.bairro; f.city.value = a.localidade || ""; f.uf.value = a.uf || ""; f.number.focus(); }).catch(() => {});
         }
         sum();
       });
@@ -190,8 +202,29 @@ async function newOrder(done) {
           out.onclick = (e) => { const b = e.target.closest("[data-q]"); if (!b) return; const o = d.options[+b.dataset.q]; f.ship_name.value = o.name; f.ship_price.value = money2(o.price); st.quoteDays = o.days; st.quoteCost = o.price; sum(); };
         } catch (e) { out.textContent = e.message; }
       });
+      if (edit) {
+        const c = edit.customer || {}, a = edit.address || {}, p = edit.payment || {};
+        f.c_name.value = c.name || ""; f.c_email.value = c.email || ""; f.c_phone.value = c.phone || ""; f.c_cpf.value = c.cpf || "";
+        f.pickup.checked = !!a.pickup;
+        ["cep", "street", "number", "complement", "district", "city", "uf"].forEach((k) => { f[k].value = a[k] || ""; });
+        f.ship_name.value = a.pickup ? "" : edit.shipping_service?.name || "";
+        f.ship_price.value = money2(edit.shipping);
+        f.discount.value = Number(edit.discount) ? money2(edit.discount) : "";
+        f.pay.value = PAY_METHODS[p.method] ? p.method : p.method === "split" ? "other" : "other";
+        f.installments.value = p.installments || 1;
+        $$('[name="paid"]', f).forEach((r) => { r.checked = r.value === (PAID.includes(edit.status) ? "1" : "0"); });
+        f.notes.value = edit.notes || "";
+        st.quoteDays = edit.shipping_service?.days || null; st.quoteCost = edit.shipping_service?.cost ?? null;
+        if (!full) {
+          $("[data-psearch]", m).hidden = true;
+          ["discount", "ship_price", "pay", "installments"].forEach((k) => (f[k].disabled = true));
+          $$('[name="paid"]', f).forEach((r) => (r.disabled = true));
+          $("[data-quote]", m).hidden = true;
+        }
+      }
       draw();
-      setTimeout(() => $("[data-ps]", m).focus(), 80);
+      if (!full) { $$("[data-lines] input", m).forEach((i) => (i.disabled = true)); $$("[data-lines] [data-rm]", m).forEach((b) => (b.hidden = true)); }
+      setTimeout(() => (full ? $("[data-ps]", m) : f.c_name).focus(), 80);
     }
   });
 }
