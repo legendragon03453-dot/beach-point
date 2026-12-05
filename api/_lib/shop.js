@@ -33,18 +33,61 @@ async function priceCart(items) {
   return { lines, subtotal };
 }
 
-/** Valida um cupom e devolve { code, type, value, discount, freeShipping }. */
-async function checkCoupon(code, subtotal) {
+/** Regras extras dos cupons (sem migração): secrets.coupon_rules = { CODIGO: { products: [slugs], first_purchase: bool } }. */
+async function getCouponRules() {
+  const r = await sb(`/rest/v1/secrets?key=eq.coupon_rules&select=value`);
+  const v = r[0]?.value;
+  return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+}
+
+const PAID = ["paid", "preparing", "shipped", "delivered"];
+/** Cliente já tem compra paga? Confere e-mail, CPF (com e sem máscara) e conta logada. */
+async function hasPurchase({ email, cpf, userId } = {}) {
+  const q = (v) => `"${String(v).replace(/["\\,()]/g, "")}"`;
+  const ors = [];
+  const em = String(email || "").trim().toLowerCase();
+  if (em) ors.push(`customer->>email.eq.${q(em)}`);
+  const d = String(cpf || "").replace(/\D/g, "");
+  if (d.length === 11) ors.push(`customer->>cpf.eq.${q(d)}`, `customer->>cpf.eq.${q(d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4"))}`);
+  if (userId) ors.push(`user_id.eq.${q(userId)}`);
+  if (!ors.length) return false;
+  const rows = await sb(`/rest/v1/orders?select=id&status=in.(${PAID.join(",")})&or=(${encodeURIComponent(ors.join(","))})&limit=1`);
+  return rows.length > 0;
+}
+
+/** Valida um cupom e devolve { code, type, value, discount, freeShipping, products, first_purchase, lines }.
+    lines = itens da sacola já calculados por priceCart (para cupom só de alguns produtos);
+    who = { email, cpf, userId } (para cupom de primeira compra). */
+async function checkCoupon(code, lines, who = {}) {
   if (!code) return null;
   const c = (await sb(`/rest/v1/coupons?code=eq.${encodeURIComponent(String(code).trim().toUpperCase())}&select=*`))[0];
   if (!c || !c.active) throw fail(404, "Cupom inválido.");
+  const rule = (await getCouponRules().catch(() => ({})))[c.code] || {};
   const now = Date.now();
   if (c.starts_at && new Date(c.starts_at).getTime() > now) throw fail(400, "Esse cupom ainda não está valendo.");
   if (c.ends_at && new Date(c.ends_at).getTime() < now) throw fail(400, "Esse cupom expirou.");
   if (c.max_uses && c.uses >= c.max_uses) throw fail(400, "Esse cupom esgotou.");
+  const subtotal = round2(lines.reduce((a, l) => a + l.price * l.qty, 0));
   if (subtotal < Number(c.min_order)) throw fail(400, `Esse cupom vale para compras a partir de R$ ${Number(c.min_order).toFixed(2).replace(".", ",")}.`);
-  const discount = c.type === "percent" ? round2(subtotal * Number(c.value) / 100) : c.type === "fixed" ? Math.min(subtotal, Number(c.value)) : 0;
-  return { code: c.code, type: c.type, value: Number(c.value), discount, freeShipping: c.type === "shipping", description: c.description };
+  // só alguns produtos: o desconto vale apenas sobre eles
+  const only = Array.isArray(rule.products) && rule.products.length ? new Set(rule.products) : null;
+  const elig = only ? lines.filter((l) => only.has(l.slug)) : lines;
+  if (!elig.length) throw fail(400, "Esse cupom não vale para os produtos da sua sacola.");
+  // primeira compra: precisa saber quem é, e não pode ter compra paga
+  if (rule.first_purchase) {
+    if (!String(who.email || "").trim() && !who.userId) throw fail(400, "Esse cupom é de primeira compra: preencha seu e-mail acima e aplique de novo.");
+    if (await hasPurchase(who)) throw fail(400, "Esse cupom é só para a primeira compra, e você já comprou com a gente.");
+  }
+  const base = round2(elig.reduce((a, l) => a + l.price * l.qty, 0));
+  const discount = c.type === "percent" ? round2(base * Number(c.value) / 100) : c.type === "fixed" ? round2(Math.min(base, Number(c.value))) : 0;
+  // desconto de cada item (proporcional), para mostrar o preço novo no checkout
+  let left = discount;
+  const per = elig.map((l, i) => {
+    const off = i === elig.length - 1 ? round2(left) : round2(discount * (l.price * l.qty) / (base || 1));
+    left = round2(left - off);
+    return { slug: l.slug, variant: l.variant || null, off };
+  });
+  return { code: c.code, type: c.type, value: Number(c.value), discount, freeShipping: c.type === "shipping", description: c.description, products: only ? [...only] : null, first_purchase: !!rule.first_purchase, lines: per };
 }
 
 /** Cotação de frete na SuperFrete. */
@@ -95,4 +138,4 @@ async function getSellers() {
 /** Resumo do vendedor gravado no pedido (customer.meta.seller): a taxa fica congelada na venda. */
 const sellerStamp = (s) => (s ? { id: s.id, name: s.name, code: s.code || null, rate: Number(s.rate) || 0 } : null);
 
-module.exports = { priceCart, checkCoupon, quoteShipping, round2, takeStock, getSellers, sellerStamp };
+module.exports = { priceCart, checkCoupon, getCouponRules, hasPurchase, quoteShipping, round2, takeStock, getSellers, sellerStamp };

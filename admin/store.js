@@ -10,12 +10,14 @@ const pill = (s) => `<span class="pill pill--${s}">${STATUS[s] || s}</span>`;
    CUPONS E OFERTAS
    ========================================================= */
 ROUTES.cupons = async (v) => {
-  const list = must(await sb.from("coupons").select("*").order("created_at", { ascending: false }));
+  const [list, rules] = await Promise.all([sb.from("coupons").select("*").order("created_at", { ascending: false }).then(must), api("coupon_rules").catch(() => ({}))]);
+  const ruleOf = (c) => rules[c.code] || {};
+  const scope = (c) => { const r = ruleOf(c), n = r.products?.length || 0; return `${n ? (n === 1 ? esc(prodBySlug(r.products[0])?.name || r.products[0]) : n + " produtos") : "Todos os produtos"}${r.first_purchase ? `<br><span class="pill pill--pending">Só 1ª compra</span>` : ""}`; };
   const offers = await content.get("home");
   const TYPE = { percent: "% de desconto", fixed: "R$ de desconto", shipping: "Frete grátis" };
-  v.innerHTML = head("Cupons e ofertas", "Cupons valem no checkout. Para colocar um produto em oferta, preencha o \"preço antigo\" dele em Produtos.", `<button class="btn btn--primary" id="cNew">${ic("plus")} Novo cupom</button>`) + `
-    <div class="card card--flush"><table class="table"><thead><tr><th>Código</th><th>Desconto</th><th>Pedido mínimo</th><th>Usos</th><th>Validade</th><th>Ativo</th><th></th></tr></thead><tbody>
-      ${list.map((c) => `<tr data-c="${esc(c.code)}"><td><b class="code">${esc(c.code)}</b><small>${esc(c.description || "")}</small></td><td>${c.type === "percent" ? c.value + "%" : c.type === "fixed" ? brl(c.value) : "Frete grátis"}</td><td>${c.min_order > 0 ? brl(c.min_order) : "-"}</td><td>${c.uses}${c.max_uses ? " / " + c.max_uses : ""}</td><td>${c.ends_at ? "até " + fdate(c.ends_at) : "sem prazo"}</td><td>${c.active ? `<span class="pill pill--paid">Ativo</span>` : `<span class="pill">Pausado</span>`}</td><td><button class="btn btn--sm" data-ed>Editar</button></td></tr>`).join("") || `<tr><td colspan="7" class="hint">Nenhum cupom.</td></tr>`}
+  v.innerHTML = head("Cupons e ofertas", "Cupons valem no checkout: o cliente digita o código e o desconto aparece na hora, item por item. Você escolhe quais produtos o cupom cobre e se é só para a primeira compra. Para colocar um produto em oferta, preencha o \"preço antigo\" dele em Produtos.", `<button class="btn btn--primary" id="cNew">${ic("plus")} Novo cupom</button>`) + `
+    <div class="card card--flush"><table class="table"><thead><tr><th>Código</th><th>Desconto</th><th>Vale para</th><th>Pedido mínimo</th><th>Usos</th><th>Validade</th><th>Ativo</th><th></th></tr></thead><tbody>
+      ${list.map((c) => `<tr data-c="${esc(c.code)}"><td><b class="code">${esc(c.code)}</b><small>${esc(c.description || "")}</small></td><td>${c.type === "percent" ? c.value + "%" : c.type === "fixed" ? brl(c.value) : "Frete grátis"}</td><td>${scope(c)}</td><td>${c.min_order > 0 ? brl(c.min_order) : "-"}</td><td>${c.uses}${c.max_uses ? " / " + c.max_uses : ""}</td><td>${c.ends_at ? "até " + fdate(c.ends_at) : "sem prazo"}</td><td>${c.active ? `<span class="pill pill--paid">Ativo</span>` : `<span class="pill">Pausado</span>`}</td><td><button class="btn btn--sm" data-ed>Editar</button></td></tr>`).join("") || `<tr><td colspan="8" class="hint">Nenhum cupom.</td></tr>`}
     </tbody></table></div>
     <section class="card"><h3>Seção "Ofertas" da página inicial</h3>
       <form class="form" id="offForm">
@@ -36,13 +38,17 @@ ROUTES.cupons = async (v) => {
       <label><span class="label">Começa em</span><input class="input" type="date" name="starts_at" value="${c?.starts_at?.slice(0, 10) || ""}" /></label>
       <label><span class="label">Termina em</span><input class="input" type="date" name="ends_at" value="${c?.ends_at?.slice(0, 10) || ""}" /></label>
       <label class="span2"><span class="label">Descrição interna</span><input class="input" name="description" value="${esc(c?.description)}" /></label>
+      <div class="span2">${productsField("products", (c && ruleOf(c).products) || [], "Produtos do cupom (deixe vazio para valer em todos)")}</div>
+      <label class="check span2"><input type="checkbox" name="first_purchase" ${c && ruleOf(c).first_purchase ? "checked" : ""} /> Só na primeira compra (quem já comprou na loja não consegue usar)</label>
       <label class="check"><input type="checkbox" name="active" ${c?.active !== false ? "checked" : ""} /> Ativo</label>
     </form>`,
-    actions: [...(c ? [{ label: "Excluir", cls: "btn--danger", onClick: async () => { if (!(await confirmDlg("Excluir cupom?", "Ele deixa de funcionar na hora.", "Excluir"))) return false; must(await sb.from("coupons").delete().eq("code", c.code)); route(); } }] : []), { label: "Cancelar" }, { label: "Salvar", onClick: async (m) => {
+    actions: [...(c ? [{ label: "Excluir", cls: "btn--danger", onClick: async () => { if (!(await confirmDlg("Excluir cupom?", "Ele deixa de funcionar na hora.", "Excluir"))) return false; must(await sb.from("coupons").delete().eq("code", c.code)); await api("coupon_rule_save", { code: c.code, products: [], first_purchase: false }).catch(() => {}); route(); } }] : []), { label: "Cancelar" }, { label: "Salvar", onClick: async (m) => {
       const d = readForm(m);
       const row = { code: (d.code || "").trim().toUpperCase().replace(/\s+/g, ""), type: d.type, value: d.value || 0, min_order: d.min_order || 0, max_uses: d.max_uses, starts_at: d.starts_at || null, ends_at: d.ends_at ? d.ends_at + "T23:59:59-03:00" : null, description: d.description, active: d.active };
       if (!row.code) throw new Error("Defina o código.");
-      must(await sb.from("coupons").upsert(row)); toast("Cupom salvo"); route();
+      must(await sb.from("coupons").upsert(row));
+      await api("coupon_rule_save", { code: row.code, products: d.products || [], first_purchase: !!d.first_purchase });
+      toast("Cupom salvo"); route();
     } }]
   });
   $("#cNew").onclick = () => edit(null);

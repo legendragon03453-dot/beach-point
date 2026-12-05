@@ -273,9 +273,14 @@
           : "Informe o CEP para calcular o frete e dividir o valor.";
       }
       $("#coPay").textContent = split ? "Pagar 1º pagamento" : "Pagar com Mercado Pago";
-      $("#coItems").innerHTML = items.map((i) => `
+      // desconto do cupom em cada item (o servidor manda quanto saiu de cada linha)
+      const offOf = (i) => (st.coupon?.lines || []).find((x) => x.slug === i.slug && (x.variant || "") === (i.variant || ""))?.off || 0;
+      $("#coItems").innerHTML = items.map((i) => {
+        const full = L[i.key].price * i.qty, off = offOf(i);
+        return `
         <div class="coitem"><img src="${L[i.key].img}" alt="" /><span class="coitem__q">${i.qty}</span>
-          <div><b>${esc(L[i.key].name)}</b>${L[i.key].label ? `<small class="coitem__var">${esc(L[i.key].label)}</small>` : ""}<small>${brl(L[i.key].price)}</small></div><strong>${brl(L[i.key].price * i.qty)}</strong></div>`).join("");
+          <div><b>${esc(L[i.key].name)}</b>${L[i.key].label ? `<small class="coitem__var">${esc(L[i.key].label)}</small>` : ""}<small>${off ? `<s>${brl(L[i.key].price)}</s> ${brl((full - off) / i.qty)}` : brl(L[i.key].price)}</small>${off ? `<small class="coitem__cp">Cupom ${esc(st.coupon.code)} − ${brl(off)}</small>` : ""}</div><strong>${off ? `<s class="coitem__old">${brl(full)}</s>${brl(full - off)}` : brl(full)}</strong></div>`;
+      }).join("");
       $("#coTotals").innerHTML = `
         <div><span>Subtotal</span><span>${brl(sub)}</span></div>
         ${coupon ? `<div class="is-off"><span>Cupom ${esc(st.coupon.code)}</span><span>− ${brl(coupon)}</span></div>` : ""}
@@ -320,13 +325,18 @@
       const m = $("#coCouponMsg");
       if (!code) return;
       try {
-        st.coupon = await post("/api/coupon", { code, items: cartItems() });
-        m.textContent = st.coupon.freeShipping ? "Cupom aplicado: frete grátis!" : `Cupom aplicado: − ${brl(st.coupon.discount)}`; m.className = "form__msg ok";
+        st.coupon = await post("/api/coupon", { code, items: cartItems(), email: f.email.value.trim(), cpf: f.cpf.value }, session?.access_token);
+        const n = st.coupon.lines?.length || 0, all = n >= cartItems().length;
+        m.textContent = st.coupon.freeShipping ? "Cupom aplicado: frete grátis!" : `Cupom aplicado: − ${brl(st.coupon.discount)}${all ? "" : ` (vale para ${n === 1 ? "1 item" : n + " itens"} da sacola)`}`; m.className = "form__msg ok";
         if (st.coupon.freeShipping && st.ship) st.ship = { ...st.ship, price: 0 };
         if (st.coupon.freeShipping) loadShipping();
       } catch (e) { st.coupon = null; m.textContent = e.message; m.className = "form__msg err"; }
       summary();
     });
+    // cupom de primeira compra depende do e-mail/CPF: confere de novo quando eles mudam
+    ["email", "cpf"].forEach((k) => f[k].addEventListener("change", () => {
+      if ($("#coCoupon").value.trim() && (st.coupon?.first_purchase || !st.coupon)) $("#coCouponBtn").click();
+    }));
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(f));

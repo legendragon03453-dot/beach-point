@@ -37,7 +37,7 @@ module.exports = handler(async (req, res) => {
   if (b.seller) seller = (await getSellers().catch(() => [])).find((s) => s.active !== false && s.code && s.code === String(b.seller).trim().toUpperCase()) || null;
   const store = (await getContent("store")) || {};
   const { lines, subtotal } = await priceCart(b.items);
-  const coupon = b.coupon ? await checkCoupon(b.coupon, subtotal) : null;
+  const coupon = b.coupon ? await checkCoupon(b.coupon, lines, { email: c.email, cpf: c.cpf, userId: user?.id }) : null;
 
   // frete recalculado no servidor
   const options = await quoteShipping(a.cep, lines);

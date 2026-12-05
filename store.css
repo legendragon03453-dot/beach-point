@@ -307,3 +307,6 @@
 .citem__var, .coitem__var { display: block; font-size: 12px; opacity: .7; }
 @media (max-width: 600px) { .pd__varopt { min-width: calc(33.333% - 6px); padding: 10px 8px; font-size: 13.5px; } }
 @media (prefers-reduced-motion: reduce) { .pd__var.is-warn .pd__varopts { animation: none; } }
+.coitem__cp { display: block; color: var(--green-mid) !important; font-weight: 600; font-size: 12px; }
+.coitem small s, .coitem__old { color: var(--muted); font-weight: 400; }
+.coitem__old { display: block; font-size: 12px; text-align: right; }

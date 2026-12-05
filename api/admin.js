@@ -4,7 +4,7 @@
 const { handler, readBody, send, origin, fail } = require("./_lib/http");
 const { sb, userFromReq, isAdmin, getSecret, getContent } = require("./_lib/supabase");
 const bling = require("./_lib/bling");
-const { quoteShipping, round2, takeStock, getSellers, sellerStamp } = require("./_lib/shop");
+const { quoteShipping, round2, takeStock, getSellers, sellerStamp, getCouponRules } = require("./_lib/shop");
 const { paymentLink } = require("./_lib/mp");
 
 const PAY_LABEL = { pix: "Pix", card: "Cartão", cash: "Dinheiro", transfer: "Transferência", link_pix: "Link Pix (Mercado Pago)", link_card: "Link cartão (Mercado Pago)", other: "Outro" };
@@ -148,6 +148,18 @@ module.exports = handler(async (req, res) => {
       const next = (await getSellers()).filter((s) => s.id !== b.id);
       await sb("/rest/v1/secrets?on_conflict=key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: [{ key: "sellers", value: next, updated_at: new Date().toISOString() }] });
       return send(res, 200, { ok: true });
+    }
+    /* ---------- cupons: produtos e primeira compra (secrets.coupon_rules) ---------- */
+    case "coupon_rules": return send(res, 200, await getCouponRules());
+    case "coupon_rule_save": {
+      const code = clip(b.code, 40).toUpperCase().replace(/\s+/g, "");
+      if (!code) throw fail(400, "Cupom sem código.");
+      const products = [...new Set((Array.isArray(b.products) ? b.products : []).map((x) => clip(x, 120)).filter(Boolean))];
+      const rules = await getCouponRules();
+      if (products.length || b.first_purchase) rules[code] = { products, first_purchase: !!b.first_purchase };
+      else delete rules[code];
+      await sb("/rest/v1/secrets?on_conflict=key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: [{ key: "coupon_rules", value: rules, updated_at: new Date().toISOString() }] });
+      return send(res, 200, rules[code] || null);
     }
     case "order_seller": {
       const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(b.id)}&select=id,customer`);
