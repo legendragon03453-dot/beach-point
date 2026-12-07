@@ -1,0 +1,22 @@
+  <!-- ============ OVERLAYS ============ -->
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrinho">
+    <div class="drawer__head"><h3>Sua sacola</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="drawer__body" id="cartItems"></div>
+    <div class="drawer__foot">
+      <div class="drawer__total"><span>Subtotal</span><strong id="cartTotal">R$ 0,00</strong></div>
+      <small class="drawer__pix" id="cartPix"></small>
+      <button class="btn btn--dark btn--block" id="checkout">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <div class="search" id="search" aria-hidden="true">
+    <form class="search__box" id="searchForm" action="produtos.html">
+      <input type="search" name="q" id="searchInput" placeholder="O que você procura? Ex: raquete, bola, boné…" autocomplete="off" />
+      <button type="button" class="x" data-close aria-label="Fechar">×</button>
+    </form>
+    <div class="search__results" id="searchResults"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>

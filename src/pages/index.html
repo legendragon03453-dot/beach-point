@@ -1,0 +1,184 @@
+<!--
+title: Beach Point | Jogue sem limites
+description: Beach Point: loja especializada em beach tennis. Raquetes Heroe's, AMA Sport, NOX, ZEIQ, vestuário, raqueteiras e acessórios com envio para todo o Brasil.
+page: home
+preload: assets/img/hero-girl.webp
+-->
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-label="Destaque" data-section="hero">
+      <div class="hero__slide is-active">
+        <div class="hero__beach" aria-hidden="true">
+          <div class="marquee marquee--y" data-speed="55" data-dir="up">
+            <div class="marquee__track">
+              <span class="beach-word" data-cms="hero.word">Beach</span>
+              <span class="beach-word" data-cms="hero.word">Beach</span>
+            </div>
+          </div>
+        </div>
+        <img class="hero__girl" data-cms-src="hero.image" src="assets/img/hero-girl.webp" alt="Atleta Beach Point" width="1500" height="1201" fetchpriority="high" decoding="async" />
+        <div class="hero__content">
+          <p class="hero__kicker reveal" data-cms="hero.kicker">Acompanhe sua Evolução</p>
+          <h1 class="hero__title reveal" style="--d:.08s">
+            <span class="hl-line"><span class="hl-in" data-cms="hero.title1">JOGUE SEM</span></span>
+            <span class="hl-line hero__title-accent"><span class="hl-in" data-cms="hero.title2">LIMITES</span></span>
+          </h1>
+          <p class="hero__text reveal" style="--d:.16s" data-cms="hero.text">A Beach Point é a loja ideal para quem ama beach tennis, oferecendo uma variedade incrível de equipamentos e acessórios para todos os níveis. Desde raquetes de alta qualidade até bolas e roupas especiais, tudo para você aproveitar ao máximo o esporte na praia.</p>
+          <a href="#kit" class="btn btn--white hero__btn reveal" style="--d:.24s" data-cms="hero.button" data-cms-href="hero.link">Saiba Mais</a>
+        </div>
+        <div class="hero__dots" aria-label="Banners">
+          <button class="is-active" aria-label="Banner 1">01</button>
+          <button aria-label="Banner 2" disabled>02</button>
+          <button aria-label="Banner 3" disabled>03</button>
+          <img src="assets/img/arrow.svg" alt="" width="24" height="7" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CATEGORIAS ============ -->
+    <section data-section="categorias" class="wrap">
+      <div class="cats reveal" id="cats">
+        <div class="cat" data-cat="raquetes">
+          <a class="cat__link" href="produtos.html?cat=raquetes"><img src="assets/img/cat-raquetes.svg" alt="" width="34" height="34" /><span>Raquetes</span></a>
+        </div>
+        <div class="cat" data-cat="bolas">
+          <a class="cat__link" href="produtos.html?cat=bolas"><img src="assets/img/cat-bolas.svg" alt="" width="34" height="34" /><span>Bolas</span></a>
+        </div>
+        <div class="cat" data-cat="roupas">
+          <a class="cat__link" href="produtos.html?cat=roupas"><img src="assets/img/cat-roupas.svg" alt="" width="34" height="34" /><span>Roupas</span></a>
+        </div>
+        <div class="cat" data-cat="raqueteiras">
+          <a class="cat__link" href="produtos.html?cat=raqueteiras"><img src="assets/img/cat-raqueteiras.svg" alt="" width="34" height="34" /><span>Raqueteiras</span></a>
+        </div>
+        <div class="cat" data-cat="acessorios">
+          <a class="cat__link" href="produtos.html?cat=acessorios"><img src="assets/img/cat-acessorios.svg" alt="" width="34" height="34" /><span>Acessórios</span></a>
+        </div>
+        <div class="cat" data-cat="kits">
+          <a class="cat__link" href="produtos.html?cat=kits"><img src="assets/img/cat-kits.svg" alt="" width="34" height="34" /><span>Kits</span></a>
+        </div>
+        <div class="cat cat--all" data-cat="todas">
+          <a class="cat__link" href="produtos.html"><img src="assets/img/cat-todas.svg" alt="" width="34" height="34" /><span>Todas as categorias</span></a>
+        </div>
+      </div>
+      <!-- balão de produtos da categoria -->
+      <div class="bubble" id="bubble" role="dialog" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ MONTE SEU KIT ============ -->
+    <section data-section="kit1" class="wrap section" id="kit">
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.kit1.title">MONTE SEU KIT DE BEACH TENNIS</h2>
+        <a href="produtos.html" class="see-all">Ver todos os produtos <span>→</span></a>
+      </div>
+      <div class="products" data-products="kit1"></div>
+    </section>
+
+    <!-- ============ INFO ============ -->
+    <section data-section="info" class="wrap">
+      <div class="info reveal">
+        <a class="info__item" href="entrega.html"><img src="assets/img/info-entrega.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.0.title">Entrega para sua região</strong><span data-cms="home.info.0.text">Envio para todo o Brasil</span></div></a>
+        <a class="info__item" href="trocas.html"><img src="assets/img/info-trocas.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.1.title">Trocas e devoluções</strong><span data-cms="home.info.1.text">7 dias para desistir da compra</span></div></a>
+        <div class="info__item"><img src="assets/img/info-kit.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.2.title">Seu kit para a areia</strong><span data-cms="home.info.2.text">Raquetes, bolas e acessórios</span></div></div>
+        <a class="info__item" href="#faq"><img src="assets/img/info-ajuda.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.3.title">Precisa de ajuda?</strong><span data-cms="home.info.3.text">Fale com a Beach Point</span></div></a>
+      </div>
+    </section>
+
+    <!-- ============ OFERTAS (editável no painel) ============ -->
+    <section data-section="ofertas" class="wrap section" id="offers" hidden>
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.offers.title">OFERTAS DA SEMANA</h2>
+        <a href="produtos.html?oferta=1" class="see-all">Ver todas as ofertas <span>→</span></a>
+      </div>
+      <div class="products" data-products="offers"></div>
+    </section>
+
+    <!-- ============ COLEÇÕES ============ -->
+    <section data-section="colecoes" class="wrap section">
+      <div class="collections">
+        <a href="produtos.html?cat=roupas" data-cms-href="home.collections.0.link" class="collection reveal">
+          <img data-cms-src="home.collections.0.image" src="assets/img/col-masculino.webp" alt="" loading="lazy" style="width:165%;max-width:none;height:155%;left:-32.5%;top:-11.75%" />
+          <div class="collection__body"><h3 data-cms="home.collections.0.title">MASCULINO</h3><p>Leveza e liberdade<br />para jogar na areia.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=roupas" data-cms-href="home.collections.1.link" class="collection reveal" style="--d:.08s">
+          <img data-cms-src="home.collections.1.image" src="assets/img/col-feminino.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.1.title">FEMININO</h3><p>Seu ritmo, seu jogo,<br />seu próximo desafio.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=acessorios" data-cms-href="home.collections.2.link" class="collection reveal" style="--d:.16s">
+          <img data-cms-src="home.collections.2.image" src="assets/img/col-acessorios.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.2.title">ACESSÓRIOS</h3><p>Os detalhes que fazem<br />a diferença no seu jogo.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=raqueteiras" data-cms-href="home.collections.3.link" class="collection reveal" style="--d:.24s">
+          <img data-cms-src="home.collections.3.image" src="assets/img/col-raqueteiras.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.3.title">RAQUETEIRAS</h3><p>Tudo para o treino,<br />em um só lugar.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ EQUIPAMENTOS (linha vertical animada) ============ -->
+    <section data-section="equip" class="wrap section">
+      <div class="equip">
+        <div class="equip__content">
+          <h2 class="equip__title reveal"><span data-cms="home.equip.title">Os melhores equipamentos com a máxima qualidade você só encontra na</span> <span class="accent" data-cms="home.equip.accent">BEACH POINT</span></h2>
+          <p class="equip__text reveal" style="--d:.1s" data-cms="home.equip.text">Na BEACH POINT, você encontra equipamentos de alta qualidade que garantem o melhor desempenho para suas atividades.</p>
+          <a href="#kit" class="btn btn--dark equip__btn">Saiba Mais</a>
+        </div>
+        <div class="equip__rail">
+          <div class="marquee marquee--y" data-speed="38" data-dir="up" data-pause>
+            <div class="marquee__track" id="equipTrack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MONTE SEU KIT 2 ============ -->
+    <section data-section="kit2" class="wrap section">
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.kit2.title">MONTE SEU KIT DE BEACH TENNIS</h2>
+        <a href="produtos.html" class="see-all">Ver todos os produtos <span>→</span></a>
+      </div>
+      <div class="products" data-products="kit2"></div>
+    </section>
+
+    <!-- ============ MARCAS (linha horizontal) ============ -->
+    <section data-section="marcas" class="brands" aria-label="Marcas">
+      <div class="marquee marquee--x" data-speed="60" data-pause>
+        <div class="marquee__track" id="brandsTrack"></div>
+      </div>
+    </section>
+
+    <!-- ============ DEPOIMENTOS (linha horizontal) ============ -->
+    <section data-section="depoimentos" class="wrap section">
+      <div class="testi">
+        <div class="testi__head">
+          <h2 class="testi__title reveal"><span data-cms="home.texts.testi1">O que nossos</span> <span class="accent" data-cms="home.texts.testi2">jogadores dizem</span></h2>
+          <div class="testi__nav">
+            <button class="testi__arrow" id="testiPrev" aria-label="Depoimento anterior"><img src="assets/img/seta-esq.svg" alt="" width="28" height="28" /></button>
+            <button class="testi__arrow" id="testiNext" aria-label="Próximo depoimento"><img src="assets/img/seta-dir.svg" alt="" width="28" height="28" /></button>
+          </div>
+        </div>
+        <div class="marquee marquee--x testi__rail" id="testiMarquee" data-speed="45" data-pause>
+          <div class="marquee__track" id="testiTrack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INFLUENCIADORES ============ -->
+    <section data-section="influenciadores" class="wrap section" id="influencers">
+      <div class="reveal">
+        <h2 class="h-big" data-cms="home.texts.infTitle">Quem inspira o seu jogo</h2>
+        <p class="sub" data-cms="home.texts.infSub">Conheça os influenciadores e explore a coleção de cada um.</p>
+      </div>
+      <div class="influencers" id="influencersGrid"></div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section data-section="faq" class="wrap section" id="faq">
+      <div class="faq">
+        <div class="faq__intro reveal">
+          <span class="pill">FAQ</span>
+          <h2 class="h-big"><span data-cms="home.texts.faq1">Perguntas</span> <span class="hl" data-cms="home.texts.faq2">frequentes</span></h2>
+          <p class="sub" data-cms="home.texts.faqSub">Tudo o que você precisa saber antes de entrar na areia. Não encontrou sua dúvida? Fale com a gente.</p>
+          <a href="contato.html" class="btn btn--dark">Falar com a Beach Point</a>
+        </div>
+        <div class="faq__list" id="faqList"></div>
+      </div>
+    </section>

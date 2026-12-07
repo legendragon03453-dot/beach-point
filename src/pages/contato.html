@@ -1,0 +1,70 @@
+<!--
+title: Contato | Beach Point
+description: Fale com a Beach Point: WhatsApp (43) 99830-2091, e-mail beachpointoficial@gmail.com. Tiramos dúvidas de produto, pedido e envio.
+page: contato
+-->
+    <section class="wrap">
+      <div class="phero phero--compact">
+        <nav class="phero__crumbs"><a href="index.html">Início</a><span>/</span><span>Contato</span></nav>
+        <h1 class="phero__title">Fale com a <span class="accent">Beach Point</span></h1>
+        <p class="phero__sub">Tiramos dúvidas de produto, pedido e envio.</p>
+        <span class="phero__bg" aria-hidden="true">HELLO</span>
+      </div>
+    </section>
+
+    <section class="wrap section contact">
+      <div class="contact__cards">
+        <a class="ccard ccard--wa anim-in" href="https://wa.me/5543998302091" target="_blank" rel="noopener">
+          <span class="ccard__ic"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2.2 2.3 4.3 4.6 4.8l1-1.2 1.8.8c-.2 1-.9 1.6-2 1.6-3.2-.2-6.6-3.5-6.6-6.6 0-1.1.6-1.8 1.6-2l.8 1.8z"/></svg></span>
+          <b>WhatsApp</b><span>(43) 99830-2091</span><em>Resposta mais rápida →</em>
+        </a>
+        <a class="ccard anim-in" href="mailto:beachpointoficial@gmail.com">
+          <span class="ccard__ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <b>E-mail</b><span>beachpointoficial@gmail.com</span><em>Escrever →</em>
+        </a>
+        <a class="ccard anim-in" href="https://www.instagram.com/beachpoint.oficial/" target="_blank" rel="noopener">
+          <span class="ccard__ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></span>
+          <b>Instagram</b><span>@beachpoint.oficial</span><em>Seguir →</em>
+        </a>
+        <div class="ccard anim-in">
+          <span class="ccard__ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+          <b>Endereço</b><span>Rua Manoel Carreira Bernardino, 646<br />86600-111, Rolândia, PR</span>
+        </div>
+      </div>
+
+      <form class="form contact__form anim-in" id="contactForm" novalidate>
+        <h2>Envie uma mensagem</h2>
+        <div class="form--grid">
+          <label class="span2">Nome<input name="nome" autocomplete="name" required /></label>
+          <label>Telefone<input type="tel" name="tel" autocomplete="tel" /></label>
+          <label class="span2">E-mail<input type="email" name="email" autocomplete="email" required /></label>
+          <label>Assunto
+            <select name="assunto">
+              <option>Dúvida sobre produto</option>
+              <option>Meu pedido</option>
+              <option>Trocas e devoluções</option>
+              <option>Frete e entrega</option>
+              <option>Parcerias</option>
+              <option>Outro</option>
+            </select>
+          </label>
+          <label class="span3">Mensagem<textarea name="msg" rows="5" required></textarea></label>
+        </div>
+        <div class="contact__send">
+          <button class="btn btn--wa" type="submit" value="whatsapp">Enviar pelo WhatsApp</button>
+          <button class="btn btn--ghost" type="submit" value="email">Enviar por e-mail</button>
+        </div>
+        <small class="form__msg" role="status"></small>
+      </form>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <div class="faq">
+        <div class="faq__intro">
+          <span class="pill">FAQ</span>
+          <h2 class="h-big">Perguntas <span class="hl">frequentes</span></h2>
+          <p class="sub">Talvez sua dúvida já esteja respondida aqui.</p>
+        </div>
+        <div class="faq__list" id="faqList"></div>
+      </div>
+    </section>

@@ -1,0 +1,84 @@
+<!--
+title: Finalizar compra | Beach Point
+description: Finalize sua compra na Beach Point com Pix ou cartão em até 10x.
+page: checkout
+supabase: 1
+js: pages.js, shop.js
+-->
+    <section class="wrap section co-wrap" id="checkoutRoot">
+      <nav class="crumbs"><a href="index.html">Início</a><span>/</span><span>Finalizar compra</span></nav>
+      <form class="co" id="coForm" novalidate>
+        <div class="co__main">
+          <h1 class="co__title">Finalizar compra</h1>
+          <p class="co__login" id="coLogin">Já tem conta? <a href="conta.html">Entre</a> para preencher mais rápido.</p>
+
+          <fieldset class="co__box">
+            <legend><span>1</span> Seus dados</legend>
+            <div class="form--grid">
+              <label class="span2">Nome completo<input name="name" autocomplete="name" required /></label>
+              <label>CPF<input name="cpf" inputmode="numeric" placeholder="000.000.000-00" required /></label>
+              <label class="span2">E-mail<input type="email" name="email" autocomplete="email" required /></label>
+              <label>Celular<input type="tel" name="phone" autocomplete="tel" placeholder="(43) 90000-0000" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="co__box">
+            <legend><span>2</span> Entrega</legend>
+            <div class="form--grid">
+              <label>CEP<input name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" required /></label>
+              <label class="span2">Rua<input name="street" autocomplete="address-line1" required /></label>
+              <label>Número<input name="number" required /></label>
+              <label>Complemento<input name="complement" /></label>
+              <label>Bairro<input name="district" required /></label>
+              <label class="span2">Cidade<input name="city" required /></label>
+              <label>UF<input name="uf" maxlength="2" required /></label>
+            </div>
+            <div class="co__ship" id="coShip"><p class="muted">Digite o CEP para ver as opções de frete.</p></div>
+          </fieldset>
+
+          <fieldset class="co__box">
+            <legend><span>3</span> Pagamento</legend>
+            <div class="pay-opts">
+              <label class="pay-opt" id="payPix"><input type="radio" name="method" value="pix" checked /><span><b>Pix</b><small></small></span></label>
+              <label class="pay-opt" id="payCard"><input type="radio" name="method" value="card" /><span><b>Cartão de crédito</b><small></small></span></label>
+              <label class="pay-opt" id="paySplit"><input type="radio" name="method" value="split" /><span><b>Dividir em 2 pagamentos</b><small>Pix + cartão ou dois cartões</small></span></label>
+            </div>
+            <div class="split" id="coSplit" hidden>
+              <div class="split__row">
+                <span class="split__n">1º</span>
+                <div class="split__m" role="radiogroup" aria-label="Forma do 1º pagamento">
+                  <label><input type="radio" name="m1" value="pix" checked /><span>Pix</span></label>
+                  <label><input type="radio" name="m1" value="card" /><span>Cartão</span></label>
+                </div>
+                <label class="split__val">Valor<span class="split__money"><i>R$</i><input name="a1" inputmode="decimal" autocomplete="off" /></span></label>
+              </div>
+              <div class="split__row">
+                <span class="split__n">2º</span>
+                <div class="split__m" role="radiogroup" aria-label="Forma do 2º pagamento">
+                  <label><input type="radio" name="m2" value="pix" /><span>Pix</span></label>
+                  <label><input type="radio" name="m2" value="card" checked /><span>Cartão</span></label>
+                </div>
+                <div class="split__val">Restante<b id="coSplitRest">-</b></div>
+              </div>
+              <p class="muted split__info" id="coSplitInfo"></p>
+            </div>
+            <p class="muted co__secure">🔒 Pagamento processado com segurança pelo Mercado Pago.</p>
+          </fieldset>
+        </div>
+
+        <aside class="co__side">
+          <div class="co__summary">
+            <h2>Resumo</h2>
+            <div class="co__items" id="coItems"></div>
+            <div class="co__coupon">
+              <input id="coCoupon" placeholder="Cupom de desconto" autocomplete="off" />
+              <button type="button" class="btn btn--ghost" id="coCouponBtn">Aplicar</button>
+            </div>
+            <small class="form__msg" id="coCouponMsg"></small>
+            <div class="co__totals" id="coTotals"></div>
+            <button class="btn btn--dark btn--block co__pay" id="coPay" type="submit">Pagar com Mercado Pago</button>
+            <small class="form__msg" id="coMsg" role="status"></small>
+          </div>
+        </aside>
+      </form>
+    </section>

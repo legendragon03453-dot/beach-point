@@ -1,0 +1,8 @@
+.env
+.env.local
+.gitignore
+build.js
+scripts
+server.js
+src
+supabase

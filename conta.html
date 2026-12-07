@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Minha conta | Beach Point</title>
+  <meta name="description" content="Entre ou crie sua conta Beach Point para acompanhar pedidos, salvar favoritos e endereços." />
+  <meta name="theme-color" content="#090c14" />
+  <meta property="og:title" content="Minha conta | Beach Point" />
+  <meta property="og:description" content="Entre ou crie sua conta Beach Point para acompanhar pedidos, salvar favoritos e endereços." />
+  <meta property="og:type" content="website" />
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/michroma-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://wovxeaabxplfljswwmss.supabase.co" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=110bcb55" />
+  <link rel="stylesheet" href="pages.css?v=12727f5e" />
+  <link rel="stylesheet" href="store.css?v=09500c83" />
+  <link rel="icon" href="assets/img/logo.svg" />
+  <script>document.documentElement.classList.add("js");</script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MPPRWRX8');</script>
+  <!-- End Google Tag Manager -->
+  <!-- Meta Pixel -->
+  <script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1389448392342708');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1389448392342708&ev=PageView&noscript=1" alt="" /></noscript>
+  <!-- End Meta Pixel -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PY78CB26G7"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PY78CB26G7');</script>
+</head>
+<body data-page="conta">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPPRWRX8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label">Ver</span></div>
+
+  <div class="announce" id="announce" data-section="faixa" hidden><a href="produtos.html" data-cms-href="announcement.link" data-cms="announcement.text"></a></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__bar">
+      <a href="index.html" class="nav__logo" aria-label="Beach Point, início">
+        <img src="assets/img/logo.svg" alt="Beach Point" width="136" height="40" />
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" data-mega="lancamentos" href="produtos.html?ordem=novidades">Lançamentos</a>
+        <a class="nav__link" data-mega="raquetes" href="produtos.html?cat=raquetes">Raquetes</a>
+        <a class="nav__link" data-mega="acessorios" href="produtos.html?cat=acessorios">Acessórios</a>
+        <a class="nav__link" data-mega="vestuario" href="produtos.html?cat=roupas">Vestuário</a>
+        <a class="nav__link" data-mega="mochilas" href="produtos.html?cat=raqueteiras">Mochilas &amp; Raqueteiras</a>
+        <a class="nav__link nav__link--hot" data-mega="black" href="produtos.html?oferta=1">Black November</a>
+      </nav>
+      <div class="nav__actions">
+        <button class="icon-btn" id="openSearch" aria-label="Pesquisar">
+          <img src="assets/img/ic-search.svg" alt="" width="18" height="18" />
+        </button>
+        <a class="icon-btn icon-btn--user" href="conta.html" aria-label="Minha conta">
+          <span class="user-ic"><img src="assets/img/ic-user-head.svg" alt="" /><img src="assets/img/ic-user-body.svg" alt="" /></span>
+        </a>
+        <button class="icon-btn" id="openCart" aria-label="Carrinho">
+          <img src="assets/img/ic-cart.svg" alt="" width="18" height="18" />
+          <span class="cart-badge" id="cartBadge" hidden>0</span>
+        </button>
+        <button class="icon-btn nav__burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <!-- Mega menu (conteúdo gerado em main.js) -->
+    <div class="mega" id="mega" aria-hidden="true">
+      <div class="mega__inner" id="megaInner"></div>
+    </div>
+  </header>
+
+  <main id="top">
+<section class="wrap">
+      <div class="phero phero--compact">
+        <nav class="phero__crumbs"><a href="index.html">Início</a><span>/</span><span>Minha conta</span></nav>
+        <h1 class="phero__title">Minha conta</h1>
+        <p class="phero__sub">Pedidos, favoritos e endereços em um só lugar.</p>
+        <span class="phero__bg" aria-hidden="true">POINT</span>
+      </div>
+    </section>
+
+    <section class="wrap section" id="account"></section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" id="contato" data-section="rodape">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="assets/img/logo.svg" alt="Beach Point" width="170" height="50" loading="lazy" />
+        <p data-cms="footer.about">Beach tennis com identidade, performance e curadoria. Raquetes, vestuário, raqueteiras e acessórios para quem treina e compete de verdade.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/beachpoint.oficial/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="https://www.facebook.com/people/Beach-Point-Londrina/61569292777728/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5H14l.7-3.5h-3.2V7.8c0-.6.4-1.1 1.1-1.1H15z"/></svg></a>
+          <a href="https://www.youtube.com/@vinidabeachpoint" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
+          <a href="https://wa.me/5543998302091" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2.2 2.3 4.3 4.6 4.8l1-1.2 1.8.8c-.2 1-.9 1.6-2 1.6-3.2-.2-6.6-3.5-6.6-6.6 0-1.1.6-1.8 1.6-2l.8 1.8z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer__col">
+        <h4>Categorias</h4>
+        <a href="produtos.html?cat=raquetes">Raquetes</a><a href="produtos.html?cat=bolas">Bolas</a><a href="produtos.html?cat=roupas">Vestuário</a><a href="produtos.html?cat=raqueteiras">Raqueteiras</a><a href="produtos.html?cat=acessorios">Acessórios</a><a href="produtos.html?oferta=1">Ofertas</a>
+      </div>
+      <div class="footer__col">
+        <h4>Institucional</h4>
+        <a href="sobre.html">Sobre a Beach Point</a><a href="blog.html">Blog</a><a href="contato.html">Contato</a><a href="conta.html">Minha conta</a><a href="termos.html">Termos de uso</a><a href="privacidade.html">Política de privacidade</a>
+      </div>
+      <div class="footer__col">
+        <h4>Ajuda</h4>
+        <a href="index.html#faq">Perguntas frequentes</a><a href="trocas.html">Trocas e devoluções</a><a href="entrega.html">Frete e entregas</a><a href="https://wa.me/5543998302091" target="_blank" rel="noopener">WhatsApp (43) 99830-2091</a><a href="mailto:beachpointoficial@gmail.com">beachpointoficial@gmail.com</a>
+      </div>
+      <div class="footer__news">
+        <h4 data-cms="footer.newsTitle">Receba novidades</h4>
+        <p data-cms="footer.newsText">Lançamentos, promoções e dicas para o seu jogo direto no seu e-mail.</p>
+        <form id="newsForm" novalidate>
+          <input type="email" name="email" placeholder="Seu melhor e-mail" aria-label="E-mail" required />
+          <button type="submit" class="btn btn--lime">Cadastrar</button>
+        </form>
+        <small class="news-msg" id="newsMsg" role="status"></small>
+      </div>
+    </div>
+    <div class="footer__mega" aria-hidden="true"><span>BEACH POINT</span></div>
+    <div class="footer__bottom">
+      <span>© <span id="year">2026</span> BP SPORTS LTDA · CNPJ 54.060.043/0001-91 · Rua Manoel Carreira Bernardino, 646, Rolândia, PR</span>
+      <div class="pay">
+        <span>Pix</span><span>Visa</span><span>Master</span><span>Elo</span><span>Amex</span><span>Hipercard</span>
+      </div>
+      <a href="#top" class="to-top">Voltar ao topo ↑</a>
+    </div>
+  </footer>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrinho">
+    <div class="drawer__head"><h3>Sua sacola</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="drawer__body" id="cartItems"></div>
+    <div class="drawer__foot">
+      <div class="drawer__total"><span>Subtotal</span><strong id="cartTotal">R$ 0,00</strong></div>
+      <small class="drawer__pix" id="cartPix"></small>
+      <button class="btn btn--dark btn--block" id="checkout">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <div class="search" id="search" aria-hidden="true">
+    <form class="search__box" id="searchForm" action="produtos.html">
+      <input type="search" name="q" id="searchInput" placeholder="O que você procura? Ex: raquete, bola, boné…" autocomplete="off" />
+      <button type="button" class="x" data-close aria-label="Fechar">×</button>
+    </form>
+    <div class="search__results" id="searchResults"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script defer src="data.js?v=b18ed09d"></script>
+  <script defer src="cms.js?v=12480d4f"></script>
+  <script defer src="pixels.js?v=ad0bf039"></script>
+  <script defer src="main.js?v=72d7d141"></script>
+  <script defer src="pages.js?v=3f3f0f2e"></script>
+  <script defer src="shop.js?v=febb3275"></script>
+  <script defer src="animations.js?v=4d2eac6d"></script>
+  <script defer src="track.js?v=cb689c58"></script>
+</body>
+</html>

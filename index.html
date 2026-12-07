@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Beach Point | Jogue sem limites</title>
+  <meta name="description" content="Beach Point: loja especializada em beach tennis. Raquetes Heroe's, AMA Sport, NOX, ZEIQ, vestuário, raqueteiras e acessórios com envio para todo o Brasil." />
+  <meta name="theme-color" content="#090c14" />
+  <meta property="og:title" content="Beach Point | Jogue sem limites" />
+  <meta property="og:description" content="Beach Point: loja especializada em beach tennis. Raquetes Heroe's, AMA Sport, NOX, ZEIQ, vestuário, raqueteiras e acessórios com envio para todo o Brasil." />
+  <meta property="og:type" content="website" />
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/michroma-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/img/hero-girl.webp" as="image" fetchpriority="high" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://wovxeaabxplfljswwmss.supabase.co" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=110bcb55" />
+  <link rel="icon" href="assets/img/logo.svg" />
+  <script>document.documentElement.classList.add("js");</script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MPPRWRX8');</script>
+  <!-- End Google Tag Manager -->
+  <!-- Meta Pixel -->
+  <script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1389448392342708');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1389448392342708&ev=PageView&noscript=1" alt="" /></noscript>
+  <!-- End Meta Pixel -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PY78CB26G7"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PY78CB26G7');</script>
+</head>
+<body data-page="home">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPPRWRX8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img src="assets/img/logo.svg" alt="" class="loader__logo" width="200" height="59" />
+      <div class="loader__bar"><span id="loaderBar"></span></div>
+      <span class="loader__count" id="loaderCount">0</span>
+    </div>
+  </div>
+  <script>try{if(sessionStorage.getItem("bp_seen")){document.documentElement.classList.add("no-loader");document.getElementById("loader").remove()}}catch(e){}</script>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label">Ver</span></div>
+
+  <div class="announce" id="announce" data-section="faixa" hidden><a href="produtos.html" data-cms-href="announcement.link" data-cms="announcement.text"></a></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__bar">
+      <a href="index.html" class="nav__logo" aria-label="Beach Point, início">
+        <img src="assets/img/logo.svg" alt="Beach Point" width="136" height="40" />
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" data-mega="lancamentos" href="produtos.html?ordem=novidades">Lançamentos</a>
+        <a class="nav__link" data-mega="raquetes" href="produtos.html?cat=raquetes">Raquetes</a>
+        <a class="nav__link" data-mega="acessorios" href="produtos.html?cat=acessorios">Acessórios</a>
+        <a class="nav__link" data-mega="vestuario" href="produtos.html?cat=roupas">Vestuário</a>
+        <a class="nav__link" data-mega="mochilas" href="produtos.html?cat=raqueteiras">Mochilas &amp; Raqueteiras</a>
+        <a class="nav__link nav__link--hot" data-mega="black" href="produtos.html?oferta=1">Black November</a>
+      </nav>
+      <div class="nav__actions">
+        <button class="icon-btn" id="openSearch" aria-label="Pesquisar">
+          <img src="assets/img/ic-search.svg" alt="" width="18" height="18" />
+        </button>
+        <a class="icon-btn icon-btn--user" href="conta.html" aria-label="Minha conta">
+          <span class="user-ic"><img src="assets/img/ic-user-head.svg" alt="" /><img src="assets/img/ic-user-body.svg" alt="" /></span>
+        </a>
+        <button class="icon-btn" id="openCart" aria-label="Carrinho">
+          <img src="assets/img/ic-cart.svg" alt="" width="18" height="18" />
+          <span class="cart-badge" id="cartBadge" hidden>0</span>
+        </button>
+        <button class="icon-btn nav__burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <!-- Mega menu (conteúdo gerado em main.js) -->
+    <div class="mega" id="mega" aria-hidden="true">
+      <div class="mega__inner" id="megaInner"></div>
+    </div>
+  </header>
+
+  <main id="top">
+<!-- ============ HERO ============ -->
+    <section class="hero" aria-label="Destaque" data-section="hero">
+      <div class="hero__slide is-active">
+        <div class="hero__beach" aria-hidden="true">
+          <div class="marquee marquee--y" data-speed="55" data-dir="up">
+            <div class="marquee__track">
+              <span class="beach-word" data-cms="hero.word">Beach</span>
+              <span class="beach-word" data-cms="hero.word">Beach</span>
+            </div>
+          </div>
+        </div>
+        <img class="hero__girl" data-cms-src="hero.image" src="assets/img/hero-girl.webp" alt="Atleta Beach Point" width="1500" height="1201" fetchpriority="high" decoding="async" />
+        <div class="hero__content">
+          <p class="hero__kicker reveal" data-cms="hero.kicker">Acompanhe sua Evolução</p>
+          <h1 class="hero__title reveal" style="--d:.08s">
+            <span class="hl-line"><span class="hl-in" data-cms="hero.title1">JOGUE SEM</span></span>
+            <span class="hl-line hero__title-accent"><span class="hl-in" data-cms="hero.title2">LIMITES</span></span>
+          </h1>
+          <p class="hero__text reveal" style="--d:.16s" data-cms="hero.text">A Beach Point é a loja ideal para quem ama beach tennis, oferecendo uma variedade incrível de equipamentos e acessórios para todos os níveis. Desde raquetes de alta qualidade até bolas e roupas especiais, tudo para você aproveitar ao máximo o esporte na praia.</p>
+          <a href="#kit" class="btn btn--white hero__btn reveal" style="--d:.24s" data-cms="hero.button" data-cms-href="hero.link">Saiba Mais</a>
+        </div>
+        <div class="hero__dots" aria-label="Banners">
+          <button class="is-active" aria-label="Banner 1">01</button>
+          <button aria-label="Banner 2" disabled>02</button>
+          <button aria-label="Banner 3" disabled>03</button>
+          <img src="assets/img/arrow.svg" alt="" width="24" height="7" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CATEGORIAS ============ -->
+    <section data-section="categorias" class="wrap">
+      <div class="cats reveal" id="cats">
+        <div class="cat" data-cat="raquetes">
+          <a class="cat__link" href="produtos.html?cat=raquetes"><img src="assets/img/cat-raquetes.svg" alt="" width="34" height="34" /><span>Raquetes</span></a>
+        </div>
+        <div class="cat" data-cat="bolas">
+          <a class="cat__link" href="produtos.html?cat=bolas"><img src="assets/img/cat-bolas.svg" alt="" width="34" height="34" /><span>Bolas</span></a>
+        </div>
+        <div class="cat" data-cat="roupas">
+          <a class="cat__link" href="produtos.html?cat=roupas"><img src="assets/img/cat-roupas.svg" alt="" width="34" height="34" /><span>Roupas</span></a>
+        </div>
+        <div class="cat" data-cat="raqueteiras">
+          <a class="cat__link" href="produtos.html?cat=raqueteiras"><img src="assets/img/cat-raqueteiras.svg" alt="" width="34" height="34" /><span>Raqueteiras</span></a>
+        </div>
+        <div class="cat" data-cat="acessorios">
+          <a class="cat__link" href="produtos.html?cat=acessorios"><img src="assets/img/cat-acessorios.svg" alt="" width="34" height="34" /><span>Acessórios</span></a>
+        </div>
+        <div class="cat" data-cat="kits">
+          <a class="cat__link" href="produtos.html?cat=kits"><img src="assets/img/cat-kits.svg" alt="" width="34" height="34" /><span>Kits</span></a>
+        </div>
+        <div class="cat cat--all" data-cat="todas">
+          <a class="cat__link" href="produtos.html"><img src="assets/img/cat-todas.svg" alt="" width="34" height="34" /><span>Todas as categorias</span></a>
+        </div>
+      </div>
+      <!-- balão de produtos da categoria -->
+      <div class="bubble" id="bubble" role="dialog" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ MONTE SEU KIT ============ -->
+    <section data-section="kit1" class="wrap section" id="kit">
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.kit1.title">MONTE SEU KIT DE BEACH TENNIS</h2>
+        <a href="produtos.html" class="see-all">Ver todos os produtos <span>→</span></a>
+      </div>
+      <div class="products" data-products="kit1"></div>
+    </section>
+
+    <!-- ============ INFO ============ -->
+    <section data-section="info" class="wrap">
+      <div class="info reveal">
+        <a class="info__item" href="entrega.html"><img src="assets/img/info-entrega.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.0.title">Entrega para sua região</strong><span data-cms="home.info.0.text">Envio para todo o Brasil</span></div></a>
+        <a class="info__item" href="trocas.html"><img src="assets/img/info-trocas.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.1.title">Trocas e devoluções</strong><span data-cms="home.info.1.text">7 dias para desistir da compra</span></div></a>
+        <div class="info__item"><img src="assets/img/info-kit.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.2.title">Seu kit para a areia</strong><span data-cms="home.info.2.text">Raquetes, bolas e acessórios</span></div></div>
+        <a class="info__item" href="#faq"><img src="assets/img/info-ajuda.svg" alt="" width="42" height="42" /><div><strong data-cms="home.info.3.title">Precisa de ajuda?</strong><span data-cms="home.info.3.text">Fale com a Beach Point</span></div></a>
+      </div>
+    </section>
+
+    <!-- ============ OFERTAS (editável no painel) ============ -->
+    <section data-section="ofertas" class="wrap section" id="offers" hidden>
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.offers.title">OFERTAS DA SEMANA</h2>
+        <a href="produtos.html?oferta=1" class="see-all">Ver todas as ofertas <span>→</span></a>
+      </div>
+      <div class="products" data-products="offers"></div>
+    </section>
+
+    <!-- ============ COLEÇÕES ============ -->
+    <section data-section="colecoes" class="wrap section">
+      <div class="collections">
+        <a href="produtos.html?cat=roupas" data-cms-href="home.collections.0.link" class="collection reveal">
+          <img data-cms-src="home.collections.0.image" src="assets/img/col-masculino.webp" alt="" loading="lazy" style="width:165%;max-width:none;height:155%;left:-32.5%;top:-11.75%" />
+          <div class="collection__body"><h3 data-cms="home.collections.0.title">MASCULINO</h3><p>Leveza e liberdade<br />para jogar na areia.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=roupas" data-cms-href="home.collections.1.link" class="collection reveal" style="--d:.08s">
+          <img data-cms-src="home.collections.1.image" src="assets/img/col-feminino.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.1.title">FEMININO</h3><p>Seu ritmo, seu jogo,<br />seu próximo desafio.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=acessorios" data-cms-href="home.collections.2.link" class="collection reveal" style="--d:.16s">
+          <img data-cms-src="home.collections.2.image" src="assets/img/col-acessorios.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.2.title">ACESSÓRIOS</h3><p>Os detalhes que fazem<br />a diferença no seu jogo.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+        <a href="produtos.html?cat=raqueteiras" data-cms-href="home.collections.3.link" class="collection reveal" style="--d:.24s">
+          <img data-cms-src="home.collections.3.image" src="assets/img/col-raqueteiras.webp" alt="" loading="lazy" />
+          <div class="collection__body"><h3 data-cms="home.collections.3.title">RAQUETEIRAS</h3><p>Tudo para o treino,<br />em um só lugar.</p><span class="collection__cta">Explorar coleção <i>→</i></span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ EQUIPAMENTOS (linha vertical animada) ============ -->
+    <section data-section="equip" class="wrap section">
+      <div class="equip">
+        <div class="equip__content">
+          <h2 class="equip__title reveal"><span data-cms="home.equip.title">Os melhores equipamentos com a máxima qualidade você só encontra na</span> <span class="accent" data-cms="home.equip.accent">BEACH POINT</span></h2>
+          <p class="equip__text reveal" style="--d:.1s" data-cms="home.equip.text">Na BEACH POINT, você encontra equipamentos de alta qualidade que garantem o melhor desempenho para suas atividades.</p>
+          <a href="#kit" class="btn btn--dark equip__btn">Saiba Mais</a>
+        </div>
+        <div class="equip__rail">
+          <div class="marquee marquee--y" data-speed="38" data-dir="up" data-pause>
+            <div class="marquee__track" id="equipTrack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MONTE SEU KIT 2 ============ -->
+    <section data-section="kit2" class="wrap section">
+      <div class="section__head reveal">
+        <h2 class="h-section" data-cms="home.kit2.title">MONTE SEU KIT DE BEACH TENNIS</h2>
+        <a href="produtos.html" class="see-all">Ver todos os produtos <span>→</span></a>
+      </div>
+      <div class="products" data-products="kit2"></div>
+    </section>
+
+    <!-- ============ MARCAS (linha horizontal) ============ -->
+    <section data-section="marcas" class="brands" aria-label="Marcas">
+      <div class="marquee marquee--x" data-speed="60" data-pause>
+        <div class="marquee__track" id="brandsTrack"></div>
+      </div>
+    </section>
+
+    <!-- ============ DEPOIMENTOS (linha horizontal) ============ -->
+    <section data-section="depoimentos" class="wrap section">
+      <div class="testi">
+        <div class="testi__head">
+          <h2 class="testi__title reveal"><span data-cms="home.texts.testi1">O que nossos</span> <span class="accent" data-cms="home.texts.testi2">jogadores dizem</span></h2>
+          <div class="testi__nav">
+            <button class="testi__arrow" id="testiPrev" aria-label="Depoimento anterior"><img src="assets/img/seta-esq.svg" alt="" width="28" height="28" /></button>
+            <button class="testi__arrow" id="testiNext" aria-label="Próximo depoimento"><img src="assets/img/seta-dir.svg" alt="" width="28" height="28" /></button>
+          </div>
+        </div>
+        <div class="marquee marquee--x testi__rail" id="testiMarquee" data-speed="45" data-pause>
+          <div class="marquee__track" id="testiTrack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INFLUENCIADORES ============ -->
+    <section data-section="influenciadores" class="wrap section" id="influencers">
+      <div class="reveal">
+        <h2 class="h-big" data-cms="home.texts.infTitle">Quem inspira o seu jogo</h2>
+        <p class="sub" data-cms="home.texts.infSub">Conheça os influenciadores e explore a coleção de cada um.</p>
+      </div>
+      <div class="influencers" id="influencersGrid"></div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section data-section="faq" class="wrap section" id="faq">
+      <div class="faq">
+        <div class="faq__intro reveal">
+          <span class="pill">FAQ</span>
+          <h2 class="h-big"><span data-cms="home.texts.faq1">Perguntas</span> <span class="hl" data-cms="home.texts.faq2">frequentes</span></h2>
+          <p class="sub" data-cms="home.texts.faqSub">Tudo o que você precisa saber antes de entrar na areia. Não encontrou sua dúvida? Fale com a gente.</p>
+          <a href="contato.html" class="btn btn--dark">Falar com a Beach Point</a>
+        </div>
+        <div class="faq__list" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" id="contato" data-section="rodape">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="assets/img/logo.svg" alt="Beach Point" width="170" height="50" loading="lazy" />
+        <p data-cms="footer.about">Beach tennis com identidade, performance e curadoria. Raquetes, vestuário, raqueteiras e acessórios para quem treina e compete de verdade.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/beachpoint.oficial/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="https://www.facebook.com/people/Beach-Point-Londrina/61569292777728/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5H14l.7-3.5h-3.2V7.8c0-.6.4-1.1 1.1-1.1H15z"/></svg></a>
+          <a href="https://www.youtube.com/@vinidabeachpoint" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
+          <a href="https://wa.me/5543998302091" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2.2 2.3 4.3 4.6 4.8l1-1.2 1.8.8c-.2 1-.9 1.6-2 1.6-3.2-.2-6.6-3.5-6.6-6.6 0-1.1.6-1.8 1.6-2l.8 1.8z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer__col">
+        <h4>Categorias</h4>
+        <a href="produtos.html?cat=raquetes">Raquetes</a><a href="produtos.html?cat=bolas">Bolas</a><a href="produtos.html?cat=roupas">Vestuário</a><a href="produtos.html?cat=raqueteiras">Raqueteiras</a><a href="produtos.html?cat=acessorios">Acessórios</a><a href="produtos.html?oferta=1">Ofertas</a>
+      </div>
+      <div class="footer__col">
+        <h4>Institucional</h4>
+        <a href="sobre.html">Sobre a Beach Point</a><a href="blog.html">Blog</a><a href="contato.html">Contato</a><a href="conta.html">Minha conta</a><a href="termos.html">Termos de uso</a><a href="privacidade.html">Política de privacidade</a>
+      </div>
+      <div class="footer__col">
+        <h4>Ajuda</h4>
+        <a href="index.html#faq">Perguntas frequentes</a><a href="trocas.html">Trocas e devoluções</a><a href="entrega.html">Frete e entregas</a><a href="https://wa.me/5543998302091" target="_blank" rel="noopener">WhatsApp (43) 99830-2091</a><a href="mailto:beachpointoficial@gmail.com">beachpointoficial@gmail.com</a>
+      </div>
+      <div class="footer__news">
+        <h4 data-cms="footer.newsTitle">Receba novidades</h4>
+        <p data-cms="footer.newsText">Lançamentos, promoções e dicas para o seu jogo direto no seu e-mail.</p>
+        <form id="newsForm" novalidate>
+          <input type="email" name="email" placeholder="Seu melhor e-mail" aria-label="E-mail" required />
+          <button type="submit" class="btn btn--lime">Cadastrar</button>
+        </form>
+        <small class="news-msg" id="newsMsg" role="status"></small>
+      </div>
+    </div>
+    <div class="footer__mega" aria-hidden="true"><span>BEACH POINT</span></div>
+    <div class="footer__bottom">
+      <span>© <span id="year">2026</span> BP SPORTS LTDA · CNPJ 54.060.043/0001-91 · Rua Manoel Carreira Bernardino, 646, Rolândia, PR</span>
+      <div class="pay">
+        <span>Pix</span><span>Visa</span><span>Master</span><span>Elo</span><span>Amex</span><span>Hipercard</span>
+      </div>
+      <a href="#top" class="to-top">Voltar ao topo ↑</a>
+    </div>
+  </footer>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrinho">
+    <div class="drawer__head"><h3>Sua sacola</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="drawer__body" id="cartItems"></div>
+    <div class="drawer__foot">
+      <div class="drawer__total"><span>Subtotal</span><strong id="cartTotal">R$ 0,00</strong></div>
+      <small class="drawer__pix" id="cartPix"></small>
+      <button class="btn btn--dark btn--block" id="checkout">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <div class="search" id="search" aria-hidden="true">
+    <form class="search__box" id="searchForm" action="produtos.html">
+      <input type="search" name="q" id="searchInput" placeholder="O que você procura? Ex: raquete, bola, boné…" autocomplete="off" />
+      <button type="button" class="x" data-close aria-label="Fechar">×</button>
+    </form>
+    <div class="search__results" id="searchResults"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="data.js?v=b18ed09d"></script>
+  <script defer src="cms.js?v=12480d4f"></script>
+  <script defer src="pixels.js?v=ad0bf039"></script>
+  <script defer src="main.js?v=72d7d141"></script>
+  <script defer src="animations.js?v=4d2eac6d"></script>
+  <script defer src="track.js?v=cb689c58"></script>
+</body>
+</html>
