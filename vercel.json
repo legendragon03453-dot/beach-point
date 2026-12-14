@@ -61,7 +61,7 @@
       "dest": "/api/painel-pedidos.js"
     },
     {
-      "src": "/api/(checkout|shipping|coupon|order|track|admin|mp-webhook|bling-callback)",
+      "src": "/api/(checkout|shipping|coupon|order|track|admin|account|mp-webhook|bling-callback)",
       "dest": "/api/$1.js"
     },
     {
@@ -320,7 +320,7 @@
       "src": "/account(?:/.*)?",
       "status": 301,
       "headers": {
-        "Location": "/"
+        "Location": "/conta.html"
       }
     },
     {

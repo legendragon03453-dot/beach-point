@@ -79,6 +79,7 @@
               <label>Nome completo<input type="text" name="nome" autocomplete="name" required /></label>
               <label>E-mail<input type="email" name="email" autocomplete="email" required /></label>
               <label>Celular / WhatsApp<input type="tel" name="tel" autocomplete="tel" placeholder="(43) 90000-0000" /></label>
+              <label>CPF <small class="muted">(opcional: mostra pedidos que você já fez)</small><input name="cpf" inputmode="numeric" placeholder="000.000.000-00" /></label>
               <label>Senha (mín. 8 caracteres)<input type="password" name="senha" autocomplete="new-password" minlength="8" required /></label>
               <label class="check"><input type="checkbox" name="news" checked /> Quero receber novidades e ofertas</label>
               <label class="check"><input type="checkbox" name="termos" required /> Li e aceito os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a></label>
@@ -95,7 +96,13 @@
       const meta = u.user_metadata || {};
       const name = meta.name || u.email.split("@")[0];
       const favs = U.getFavs().filter((s) => P[s]);
-      const { data: orders = [] } = sec === "pedidos" || sec === "visao" ? await SB.from("orders").select("id,number,status,total,items,created_at,tracking,shipping_service").order("created_at", { ascending: false }) : { data: [] };
+      let orders = [], hidden = 0;
+      if (sec === "pedidos" || sec === "visao") {
+        const tok = (await SB.auth.getSession()).data.session?.access_token;
+        try { ({ orders = [], hidden = 0 } = await post("/api/account", { action: "orders" }, tok)); }
+        catch { const r = await SB.from("orders").select("id,number,status,total,items,created_at,tracking,shipping_service").order("created_at", { ascending: false }); orders = r.data || []; }
+      }
+      const hiddenTip = hidden ? `<div class="banner-mini"><div><b>Encontramos ${hidden} pedido(s) com o seu e-mail</b><span>Informe o CPF usado na compra em Meus dados para eles aparecerem aqui.</span></div><button class="btn btn--lime" data-sec="dados">Informar CPF</button></div>` : "";
       const addr = meta.address || {};
       const nav = [["visao", "Visão geral"], ["pedidos", "Pedidos"], ["favoritos", `Favoritos (${favs.length})`], ["enderecos", "Endereço"], ["dados", "Meus dados"]];
       const orderCard = (o) => `
@@ -107,14 +114,14 @@
       const body = {
         visao: `
           <h2>Olá, ${esc(name.split(" ")[0])}! 👋</h2>
-          <p class="muted">Aqui você acompanha seus pedidos, favoritos e dados.</p>
+          <p class="muted">Aqui você acompanha seus pedidos, favoritos e dados.</p>${hiddenTip}
           <div class="stats">
             <a href="#pedidos" data-sec="pedidos"><b>${orders.length}</b><span>Pedidos</span></a>
             <a href="#favoritos" data-sec="favoritos"><b>${favs.length}</b><span>Favoritos</span></a>
             <a href="#sacola" data-open-cart><b>${Object.values(U.getCart()).reduce((a, b) => a + b, 0)}</b><span>Itens na sacola</span></a>
           </div>
           ${orders[0] ? `<h3 class="panel__sub">Último pedido</h3>${orderCard(orders[0])}` : `<div class="banner-mini"><div><b>Cupom de primeira compra</b><span>Use PRIMEIRACOMPRA no checkout.</span></div><a class="btn btn--lime" href="produtos.html">Ir às compras</a></div>`}`,
-        pedidos: `<h2>Pedidos</h2>${orders.length ? `<div class="olist">${orders.map(orderCard).join("")}</div>` : `<div class="empty"><b>Você ainda não tem pedidos</b><p>Quando fizer uma compra, ela aparece aqui com o status da entrega.</p><a class="btn btn--dark" href="produtos.html">Explorar produtos</a></div>`}`,
+        pedidos: `<h2>Pedidos</h2>${hiddenTip}${orders.length ? `<div class="olist">${orders.map(orderCard).join("")}</div>` : `<div class="empty"><b>Você ainda não tem pedidos</b><p>Quando fizer uma compra, ela aparece aqui com o status da entrega.</p><a class="btn btn--dark" href="produtos.html">Explorar produtos</a></div>`}`,
         favoritos: `<h2>Favoritos</h2>${favs.length ? `<div class="pl__grid pl__grid--3">${favs.map(pcard).join("")}</div>` : `<div class="empty"><b>Nenhum favorito ainda</b><p>Toque no coração dos produtos para salvar aqui.</p><a class="btn btn--dark" href="produtos.html">Ver produtos</a></div>`}`,
         enderecos: `
           <h2>Endereço de entrega</h2>
@@ -176,8 +183,13 @@
       btn.disabled = true;
       try {
         if (f.id === "loginForm") {
-          const { error } = await SB.auth.signInWithPassword({ email: d.email.trim(), password: d.senha });
-          if (error) throw new Error(/confirm/i.test(error.message) ? "Confirme seu e-mail pelo link que enviamos antes de entrar." : "E-mail ou senha incorretos.");
+          let { error } = await SB.auth.signInWithPassword({ email: d.email.trim(), password: d.senha });
+          if (error && /confirm/i.test(error.message)) {
+            // conta criada antes, quando o e-mail de confirmação não chegava: ativa e entra
+            await post("/api/account", { action: "activate", email: d.email.trim(), password: d.senha });
+            ({ error } = await SB.auth.signInWithPassword({ email: d.email.trim(), password: d.senha }));
+          }
+          if (error) throw new Error("E-mail ou senha incorretos.");
           toast("Bem-vindo de volta!"); renderPanel();
         }
         if (f.id === "signupForm") {
@@ -185,8 +197,10 @@
           if (!U.validEmail(d.email || "")) throw new Error("Digite um e-mail válido.");
           if ((d.senha || "").length < 8) throw new Error("A senha precisa ter pelo menos 8 caracteres.");
           if (!d.termos) throw new Error("Você precisa aceitar os termos para continuar.");
-          const { data, error } = await SB.auth.signUp({ email: d.email.trim(), password: d.senha, options: { data: { name: d.nome.trim(), phone: d.tel || "" }, emailRedirectTo: location.origin + "/conta.html" } });
-          if (error) throw new Error(/registered|exists/i.test(error.message) ? "Esse e-mail já tem conta. Faça login." : error.message);
+          if (d.cpf && d.cpf.replace(/\D/g, "").length !== 11) throw new Error("CPF incompleto (ou deixe em branco).");
+          await post("/api/account", { action: "signup", name: d.nome.trim(), email: d.email.trim(), phone: d.tel || "", cpf: d.cpf || "", password: d.senha });
+          const { data, error } = await SB.auth.signInWithPassword({ email: d.email.trim(), password: d.senha });
+          if (error) throw new Error("Conta criada, mas não conseguimos entrar. Tente fazer login.");
           if (d.news) fetch(`${BP_SB.url}/rest/v1/subscribers`, { method: "POST", headers: { apikey: BP_SB.key, Authorization: `Bearer ${BP_SB.key}`, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ email: d.email.trim().toLowerCase() }) }).catch(() => {});
           if (data.session) { toast("Conta criada! 🎾"); renderPanel(); }
           else { msg(f, "Conta criada! Enviamos um link de confirmação para o seu e-mail.", true); f.reset(); }
@@ -194,7 +208,7 @@
         if (f.id === "resetForm") {
           const { error } = await SB.auth.resetPasswordForEmail(d.email.trim(), { redirectTo: location.origin + "/conta.html#nova-senha" });
           if (error) throw new Error(error.message);
-          msg(f, "Se o e-mail tiver conta, você vai receber o link em instantes.", true);
+          msg(f, "Se o e-mail tiver conta, você vai receber o link em instantes. Não chegou? Veja o spam ou chame a gente no WhatsApp (43) 99830-2091.", true);
         }
         if (f.id === "newPassForm") {
           if ((d.senha || "").length < 8) throw new Error("A senha precisa ter pelo menos 8 caracteres.");
