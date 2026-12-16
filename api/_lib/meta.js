@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const { sb } = require("./supabase");
 
 const PIXEL = "1389448392342708";
+const GRAPH = "v26.0"; // versão atual da Graph API (v21.0 é desligada em 21/01/2027)
 const PROD = /^(www\.)?beachpoint\.com\.br$/;
 const PAID = ["paid", "preparing", "shipped", "delivered"];
 
@@ -96,7 +97,7 @@ async function sendPurchase(order) {
       }],
       ...(test ? { test_event_code: test } : {})
     };
-    const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
+    const r = await fetch(`https://graph.facebook.com/${GRAPH}/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(2500)
     });
     const d = await r.json().catch(() => ({}));
@@ -112,4 +113,60 @@ async function sendPurchase(order) {
   }
 }
 
-module.exports = { sendPurchase, requestMeta, PAID };
+/* Eventos do navegador espelhados pelo servidor (PageView, ViewContent, AddToCart, InitiateCheckout).
+   O navegador gera o event_id e usa o mesmo no fbq({eventID}) → o Meta deduplica.
+   Só sai para a Meta quando a página está em beachpoint.com.br / www.beachpoint.com.br.
+   Sem dados pessoais: só IP, user agent, fbp e fbc (identificadores técnicos, sem hash pela regra do Meta). */
+const BROWSER_EVENTS = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout"]);
+const clip = (v, n) => (v == null ? undefined : String(v).slice(0, n));
+function customData(c) {
+  if (!c || typeof c !== "object") return undefined;
+  const out = {};
+  const num = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : undefined);
+  if (num(c.value) !== undefined) out.value = num(c.value);
+  if (c.currency) out.currency = clip(c.currency, 3);
+  if (Array.isArray(c.content_ids)) out.content_ids = c.content_ids.slice(0, 50).map((x) => clip(x, 60));
+  if (c.content_type) out.content_type = clip(c.content_type, 30);
+  if (c.content_name) out.content_name = clip(c.content_name, 150);
+  if (c.content_category) out.content_category = clip(c.content_category, 80);
+  if (Number.isInteger(c.num_items)) out.num_items = c.num_items;
+  if (Array.isArray(c.product_variant_ids)) out.product_variant_ids = c.product_variant_ids.slice(0, 50).map((x) => clip(x, 60));
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Envia um evento do navegador pela API de Conversões. Nunca lança erro. */
+async function sendBrowserEvent(req, e) {
+  try {
+    const token = process.env.META_CAPI_TOKEN;
+    if (!token || !e || !BROWSER_EVENTS.has(e.event_name) || !e.event_id) return { skipped: true };
+    let host = "";
+    try { host = new URL(String(e.url || "")).hostname; } catch {}
+    if (!PROD.test(host)) return { skipped: "not production" }; // localhost / prévias nunca vão para a Meta
+    const test = /^TEST\d{3,12}$/.test(String(e.test_event_code || "")) ? e.test_event_code : "";
+    const { ip, ua } = requestMeta(req);
+    const user_data = { client_ip_address: ip || undefined, client_user_agent: ua || undefined, fbp: clip(e.fbp, 200), fbc: clip(e.fbc, 500) };
+    for (const k of Object.keys(user_data)) if (!user_data[k]) delete user_data[k];
+    const body = {
+      data: [{
+        event_name: e.event_name,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: clip(e.event_id, 100),
+        action_source: "website",
+        event_source_url: clip(e.url, 1000),
+        user_data,
+        ...(customData(e.custom_data) ? { custom_data: customData(e.custom_data) } : {})
+      }],
+      ...(test ? { test_event_code: test } : {})
+    };
+    const r = await fetch(`https://graph.facebook.com/${GRAPH}/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(2500)
+    });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); console.error("[CAPI]", e.event_name, r.status, JSON.stringify(d.error || d).slice(0, 400)); return { ok: false }; }
+    return { ok: true };
+  } catch (err) {
+    console.error("[CAPI] erro", e?.event_name, err.message);
+    return { ok: false };
+  }
+}
+
+module.exports = { sendPurchase, sendBrowserEvent, requestMeta, PAID };

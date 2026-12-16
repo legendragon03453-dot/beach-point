@@ -25,7 +25,7 @@
   if (window.BP_TRACKING) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1389448392342708');
-  fbq('track', 'PageView');
+  window.BP_PV_ID='PageView.'+Date.now().toString(36)+'.'+Math.random().toString(36).slice(2,10);fbq('track', 'PageView', {}, {eventID: window.BP_PV_ID});
   (function(){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-PY78CB26G7';document.head.appendChild(g);})();
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-PY78CB26G7');
   }
@@ -169,7 +169,7 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="data.js?v=i18x2026"></script>
   <script defer src="cms.js?v=12480d4f"></script>
-  <script defer src="pixels.js?v=4815e5c4"></script>
+  <script defer src="pixels.js?v=c2403792"></script>
   <script defer src="main.js?v=e2a0630b"></script>
   <script defer src="pages.js?v=2032656d"></script>
   <script defer src="animations.js?v=4d2eac6d"></script>

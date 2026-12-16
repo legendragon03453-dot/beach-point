@@ -6,6 +6,9 @@
    Produto sem shopify_id usa o slug.
    O Pixel e o GA4 só carregam em beachpoint.com.br (ver <head>); fora dele
    fbq/gtag não existem e todas as chamadas abaixo viram no-op.
+   PageView, ViewContent, AddToCart e InitiateCheckout também vão pelo servidor
+   (API de Conversões, via /api/track) com o mesmo event_id do fbq; o Purchase
+   vai pelo webhook do Mercado Pago (api/_lib/meta.js) com event_id = nº do pedido.
    ========================================================= */
 (function () {
   const BRL = "BRL";
@@ -13,6 +16,34 @@
   const P = () => (window.BP && window.BP.products) || {};
   const fb = (...a) => { try { window.fbq && window.fbq(...a); } catch (e) {} };
   const ga = (...a) => { try { window.gtag && window.gtag(...a); } catch (e) {} };
+  const cookie = (n) => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; };
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+  // ---- API de Conversões: o mesmo evento sai do navegador (fbq) e do servidor (/api/track), com o mesmo event_id ----
+  // Só no domínio oficial (BP_TRACKING, definido no <head>); em localhost/prévia nada é enviado.
+  const newId = (name) => name + "." + Date.now().toString(36) + "." + Math.random().toString(36).slice(2, 10);
+  let testCode = "";
+  try {
+    const tc = new URLSearchParams(location.search).get("test_event_code");
+    if (tc && /^TEST\d{3,12}$/.test(tc)) sessionStorage.setItem("bp_test_code", tc);
+    testCode = sessionStorage.getItem("bp_test_code") || "";
+  } catch (e) {}
+  function server(name, id, custom) {
+    if (!window.BP_TRACKING) return;
+    const go = (beacon) => {
+      const body = JSON.stringify({ capi: { event_name: name, event_id: id, url: location.href.slice(0, 1000), fbp: cookie("_fbp") || null, fbc: cookie("_fbc") || lsGet("bp_fbc") || null, custom_data: custom || null, ...(testCode ? { test_event_code: testCode } : {}) } });
+      if (beacon && navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
+      else fetch("/api/track", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
+    };
+    // espera o fbevents.js criar o cookie _fbp (até 1,5s); se a página fechar antes, envia na hora
+    let done = false, tries = 0;
+    const send = (beacon) => { if (done) return; done = true; removeEventListener("pagehide", onHide); go(beacon); };
+    const onHide = () => send(true);
+    addEventListener("pagehide", onHide);
+    (function wait() { if (cookie("_fbp") || tries++ >= 10) send(false); else setTimeout(wait, 150); })();
+  }
+  // fbq + servidor com o mesmo event_id
+  const track = (name, params) => { const id = newId(name); fb("track", name, params, { eventID: id }); server(name, id, params); };
 
   // linha → dados do produto/variação
   function info(slug, variant) {
@@ -37,21 +68,25 @@
   const T = {
     view(slug) {
       const x = info(slug);
-      fb("track", "ViewContent", { content_ids: [x.id], content_type: "product_group", content_name: x.name, content_category: x.cat, value: x.price, currency: BRL });
+      track("ViewContent", { content_ids: [x.id], content_type: "product_group", content_name: x.name, content_category: x.cat, value: x.price, currency: BRL });
       ga("event", "view_item", { currency: BRL, value: x.price, items: [gaItem(x, 1)] });
     },
     add(slug, variant, qty) {
       const x = info(slug, variant), q = qty || 1;
-      fb("track", "AddToCart", { content_ids: [x.id], content_type: "product_group", content_name: x.name, value: r2(x.price * q), currency: BRL, num_items: q, ...fbExtra([x]) });
+      track("AddToCart", { content_ids: [x.id], content_type: "product_group", content_name: x.name, value: r2(x.price * q), currency: BRL, num_items: q, ...fbExtra([x]) });
       ga("event", "add_to_cart", { currency: BRL, value: r2(x.price * q), items: [gaItem(x, q)] });
     },
     // lines: [{ slug, variant, qty }]
     checkout(lines) {
       if (!lines.length) return;
+      // uma vez por sessão do navegador para a mesma sacola (recarregar o checkout não repete);
+      // se itens ou quantidades mudarem, dispara de novo. Vale para o Meta e para o GA4.
+      const sig = lines.map((l) => [l.slug, l.variant || "", l.qty].join("|")).sort().join(";");
+      try { if (sessionStorage.getItem("bp_ic_sig") === sig) return; sessionStorage.setItem("bp_ic_sig", sig); } catch (e) {}
       const xs = lines.map((l) => ({ ...info(l.slug, l.variant), qty: l.qty }));
       const value = r2(xs.reduce((a, x) => a + x.price * x.qty, 0));
       const num = xs.reduce((a, x) => a + x.qty, 0);
-      fb("track", "InitiateCheckout", { content_ids: [...new Set(xs.map((x) => x.id))], content_type: "product_group", num_items: num, value, currency: BRL, ...fbExtra(xs) });
+      track("InitiateCheckout", { content_ids: [...new Set(xs.map((x) => x.id))], content_type: "product_group", num_items: num, value, currency: BRL, ...fbExtra(xs) });
       ga("event", "begin_checkout", { currency: BRL, value, items: xs.map((x) => gaItem(x, x.qty)) });
     },
     // pedido confirmado: dispara uma vez por pedido (eventID = número do pedido)
@@ -86,7 +121,6 @@
 
   // ---- origem da visita (UTM) e identificadores do Meta, guardados para o pedido ----
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
-  const cookie = (n) => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; };
   try {
     const q = new URLSearchParams(location.search);
     const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
@@ -106,6 +140,9 @@
   };
 
   window.BPTrack = T;
+
+  // PageView: o fbq já disparou no <head> com window.BP_PV_ID; aqui vai a cópia do servidor com o mesmo id
+  if (window.BP_PV_ID) server("PageView", window.BP_PV_ID, null);
 
   // qualquer link do site que abre o WhatsApp da loja (cabeçalho, rodapé, botão flutuante, pedido...)
   // captura antes do navegador seguir o link; links na mesma aba esperam o evento sair

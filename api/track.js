@@ -1,7 +1,9 @@
-/* POST { v, s, events:[{type,path,ref,data,x,y,vw,dh}] } → grava eventos de analytics.
+/* POST { capi } → evento do navegador pela API de Conversões do Meta (ver _lib/meta.js).
+   POST { v, s, events:[{type,path,ref,data,x,y,vw,dh}] } → grava eventos de analytics.
    País/cidade vêm dos cabeçalhos da Vercel (sem guardar IP). */
 const { handler, readBody, send } = require("./_lib/http");
 const { sb } = require("./_lib/supabase");
+const { sendBrowserEvent } = require("./_lib/meta");
 
 const TYPES = new Set(["quiz", "pageview", "click", "move", "scroll", "dwell", "leave", "product_click", "product_view", "add_to_cart", "checkout", "search"]);
 const dec = (s) => { try { return s ? decodeURIComponent(s) : null; } catch { return s; } };
@@ -16,6 +18,8 @@ module.exports = handler(async (req, res) => {
   const b = await readBody(req);
   const agent = req.headers["user-agent"] || "";
   if (/bot|crawl|spider|slurp|headless|lighthouse/i.test(agent)) return send(res, 200, { ok: true });
+  // API de Conversões: POST { capi: { event_name, event_id, url, fbp, fbc, custom_data } } (pixels.js)
+  if (b.capi) { await sendBrowserEvent(req, b.capi); return send(res, 200, { ok: true }); }
   const u = ua(agent);
   const geo = { country: req.headers["x-vercel-ip-country"] || null, region: dec(req.headers["x-vercel-ip-country-region"]), city: dec(req.headers["x-vercel-ip-city"]) };
   const clip = (v, n) => (v == null ? null : String(v).slice(0, n));
