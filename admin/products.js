@@ -101,7 +101,7 @@ async function productEditor(v, slug) {
     </div>`;
 
   /* ---------- prévia (mesmo HTML/CSS da página do produto) ---------- */
-  const pixPct = Number(store.pix_discount) || 0.07, inst = Number(store.installments) || 10;
+  const pixPct = Number(store.pix_discount) || 0.07, inst = Number(store.installments) || 18;
   const fmtBRL = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   function previewBody() {
     const d = draft, img = d.images[0];

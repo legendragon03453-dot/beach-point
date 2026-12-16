@@ -208,7 +208,7 @@ module.exports = handler(async (req, res) => {
       let url = null;
       if (isLink) {
         const store = (await getContent("store")) || {};
-        const l = await paymentLink(order, { base: origin(req), method: method === "link_pix" ? "pix" : "card", installments: Number(store.installments) || 10 });
+        const l = await paymentLink(order, { base: origin(req), method: method === "link_pix" ? "pix" : "card", installments: Number(store.installments) || 18 });
         url = l.url;
         await sb(`/rest/v1/orders?id=eq.${order.id}`, { method: "PATCH", body: { mp_preference_id: l.id, payment: { ...order.payment, link: url } } });
       }
@@ -251,7 +251,7 @@ module.exports = handler(async (req, res) => {
         });
         if (isLink) {
           const store = (await getContent("store")) || {};
-          const l = await paymentLink({ ...o, ...patch }, { base: origin(req), method: method === "link_pix" ? "pix" : "card", installments: Number(store.installments) || 10 });
+          const l = await paymentLink({ ...o, ...patch }, { base: origin(req), method: method === "link_pix" ? "pix" : "card", installments: Number(store.installments) || 18 });
           url = l.url;
           patch.mp_preference_id = l.id;
           patch.payment.link = url;
@@ -296,7 +296,7 @@ module.exports = handler(async (req, res) => {
       if (PAID.includes(o.status)) throw fail(400, "Esse pedido já está pago.");
       if (!o.customer?.email) throw fail(400, "O pedido não tem e-mail do cliente.");
       const store = (await getContent("store")) || {};
-      const l = await paymentLink(o, { base: origin(req), method: b.method === "pix" ? "pix" : "card", installments: Number(store.installments) || 10 });
+      const l = await paymentLink(o, { base: origin(req), method: b.method === "pix" ? "pix" : "card", installments: Number(store.installments) || 18 });
       await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: { mp_preference_id: l.id, payment: { ...(o.payment || {}), link: l.url } } });
       return send(res, 200, { url: l.url });
     }

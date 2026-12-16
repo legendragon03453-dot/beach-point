@@ -90,7 +90,7 @@ module.exports = handler(async (req, res) => {
   const back = (q) => ({ success: `${base}/pedido.html?id=${order.id}${q}`, pending: `${base}/pedido.html?id=${order.id}${q}`, failure: `${base}/pedido.html?id=${order.id}${q}` });
   const methods = (m) => m === "pix"
     ? { excluded_payment_types: [{ id: "credit_card" }, { id: "debit_card" }, { id: "ticket" }], installments: 1 }
-    : { excluded_payment_types: [{ id: "ticket" }], installments: Number(store.installments) || 10 };
+    : { excluded_payment_types: [{ id: "ticket" }], installments: Number(store.installments) || 18 };
   async function preference({ ref, title, amount, ship, method, q, key }) {
     const pref = {
       items: [{ id: `pedido-${order.number}`, title, description: desc, quantity: 1, unit_price: amount, currency_id: "BRL", picture_url: lines[0].image?.startsWith("http") ? lines[0].image : undefined }],

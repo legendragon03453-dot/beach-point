@@ -37,7 +37,7 @@ window.BP = {
   },
   PIX_DISCOUNT: 0.07,   // desconto aproximado no Pix praticado na loja
   INSTALL_MODE: "value", // value | plain | hide (painel → Configurações → Vendas)
-  INSTALLMENTS: 10,     // parcelamento exibido nos produtos
+  INSTALLMENTS: 18,     // parcelamento exibido nos produtos
 
   products: {
     // ======== CATÁLOGO REAL (beachpoint.com.br) - preços conforme o site ========
@@ -144,7 +144,7 @@ window.BP = {
     { q: "Como escolher a raquete ideal para o meu nível?", a: "Iniciantes costumam se adaptar melhor a raquetes mais leves e com núcleo macio, que ajudam no conforto e no controle. Jogadores intermediários e avançados podem buscar modelos com mais rigidez para ganhar potência. Se ficar em dúvida, fale com nosso time pelo WhatsApp que a gente te ajuda a escolher." },
     { q: "Vocês entregam para todo o Brasil?", a: "Sim! Atendemos de Londrina para o país inteiro. O prazo e o valor do frete variam conforme o seu CEP e são calculados na finalização da compra. Veja mais em Frete e Entregas." },
     { q: "Posso trocar ou devolver um produto?", a: "Sim. Você tem 7 dias corridos após o recebimento para desistir da compra, e trocas por tamanho ou modelo podem ser solicitadas pelo WhatsApp. O produto deve estar sem sinais de uso e na embalagem original. Confira a página de Trocas e Devoluções." },
-    { q: "Quais são as formas de pagamento?", a: "Aceitamos Pix (com desconto) e cartões de crédito Visa, Mastercard, Elo, American Express e Hipercard, em até 10x. O pagamento é processado em ambiente seguro." },
+    { q: "Quais são as formas de pagamento?", a: "Aceitamos Pix (com desconto) e cartões de crédito Visa, Mastercard, Elo, American Express e Hipercard, em até 18x. O pagamento é processado em ambiente seguro." },
     { q: "Os produtos têm garantia?", a: "Todos os produtos vendidos pela Beach Point são originais e contam com a garantia do fabricante contra defeitos de fabricação." },
     { q: "Vocês montam kits personalizados?", a: "Sim! Na seção Monte seu Kit você combina raquete, bolas, raqueteira e acessórios. Para kits sob medida (equipes, escolinhas, presentes), fale com a gente." }
   ]

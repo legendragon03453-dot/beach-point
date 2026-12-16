@@ -2,7 +2,7 @@
    Usa o mesmo external_reference (id do pedido) do checkout: o webhook confirma igual. */
 const { fail } = require("./http");
 
-async function paymentLink(order, { base, method, installments = 10 }) {
+async function paymentLink(order, { base, method, installments = 18 }) {
   const isLocal = /localhost|127\.0\.0\.1/.test(base);
   const c = order.customer || {};
   const back = `${base}/pedido.html?id=${order.id}`;

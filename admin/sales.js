@@ -91,7 +91,7 @@ async function newOrder(done, edit) {
         </section>
         <section class="card"><h3>Pagamento</h3>
           <label><span class="label">Forma de pagamento</span><select class="input" name="pay">${Object.entries(PAY_METHODS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
-          <label data-inst><span class="label">Parcelas</span><input class="input" type="number" name="installments" min="1" max="12" value="1" /></label>
+          <label data-inst><span class="label">Parcelas</span><input class="input" type="number" name="installments" min="1" max="18" value="1" /></label>
           <div class="seg" data-paidwrap>
             <label><input type="radio" name="paid" value="1" checked /> <span>Já pago</span></label>
             <label><input type="radio" name="paid" value="0" /> <span>Aguardando pagamento</span></label>

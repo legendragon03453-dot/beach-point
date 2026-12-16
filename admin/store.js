@@ -130,7 +130,7 @@ ROUTES.integracoes = async (v) => {
   const card = (k, name, desc, extra = "") => `<section class="card icard"><div class="icard__head"><b>${name}</b><span class="dot ${s[k]?.ok ? "dot--ok" : "dot--bad"}">${s[k]?.ok ? "Conectado" : "Pendente"}</span></div><p class="hint">${desc}</p><p class="icard__detail">${esc(s[k]?.detail || "")}</p>${extra}</section>`;
   $("#intg").innerHTML =
     card("supabase", "Supabase", "Banco de dados, logins de clientes, imagens, avaliações e analytics.") +
-    card("mercadopago", "Mercado Pago", "Pagamentos com Pix e cartão em até 10x. Os pedidos mudam de status sozinhos quando o pagamento é aprovado.", s.mercadopago?.test ? `<p class="alert">Usando credenciais de <b>teste</b>. Para vender de verdade, troque pelas credenciais de produção (APP_USR da conta real) nas variáveis da Vercel.</p>` : "") +
+    card("mercadopago", "Mercado Pago", "Pagamentos com Pix e cartão em até 18x. Os pedidos mudam de status sozinhos quando o pagamento é aprovado.", s.mercadopago?.test ? `<p class="alert">Usando credenciais de <b>teste</b>. Para vender de verdade, troque pelas credenciais de produção (APP_USR da conta real) nas variáveis da Vercel.</p>` : "") +
     card("superfrete", "SuperFrete", "Cotação de frete (PAC, SEDEX e Mini Envios) no checkout, a partir do CEP de origem 86600-111.") +
     card("bling", "Bling (ERP)", "Importa produtos e estoque do Bling e envia os pedidos pagos para lá automaticamente.",
       !s.bling?.configured ? `<p class="alert">Crie um aplicativo no Bling (Central de extensões › Área do integrador) com o link de redirecionamento <code>${location.origin}/api/bling-callback</code> e informe o Client ID e o Client Secret nas variáveis da Vercel.</p>`
@@ -161,9 +161,9 @@ ROUTES.config = async (v) => {
     </div></section>
     <section class="card"><h3>Vendas</h3><div class="fgrid">
       <label><span class="label">Desconto no Pix (%)</span><input class="input" type="number" step="0.5" name="pix_pct" value="${Math.round((st.pix_discount || 0) * 1000) / 10}" /></label>
-      <label><span class="label">Parcelas no cartão (máx.)</span><input class="input" type="number" min="1" max="12" name="installments" value="${st.installments || 10}" /></label>
+      <label><span class="label">Parcelas no cartão (máx.)</span><input class="input" type="number" min="1" max="18" name="installments" value="${st.installments || 18}" /></label>
       <label class="span2"><span class="label">Como mostrar o parcelamento no site</span><select class="input" name="installments_mode">
-        ${[["value", "em até 10x de R$ 280,00 (só se for SEM juros)"], ["plain", "em até 10x no cartão (sem valor da parcela)"], ["hide", "Não mostrar parcelamento"]].map(([k, l]) => `<option value="${k}" ${(st.installments_mode || "value") === k ? "selected" : ""}>${l}</option>`).join("")}
+        ${[["value", "em até 18x de R$ 155,56 (só se for SEM juros)"], ["plain", "em até 18x no cartão (sem valor da parcela)"], ["hide", "Não mostrar parcelamento"]].map(([k, l]) => `<option value="${k}" ${(st.installments_mode || "value") === k ? "selected" : ""}>${l}</option>`).join("")}
       </select><small class="hint">Se o Mercado Pago cobra juros do cliente, não use a primeira opção: o valor da parcela fica diferente do anunciado.</small></label>
       <label><span class="label">Frete grátis acima de (R$, 0 = desligado)</span><input class="input" type="number" step="1" name="free_shipping_min" value="${st.free_shipping_min || 0}" /></label>
     </div><button class="btn btn--primary">Salvar configurações</button></section></form>
