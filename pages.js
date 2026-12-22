@@ -96,7 +96,9 @@
     }
 
     function syncURL() {
-      const u = new URLSearchParams();
+      // mantém o que não é filtro (utm_*, fbclid etc.)
+      const FILTERS = ["cat", "q", "marca", "oferta", "min", "max", "ordem"];
+      const u = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => !FILTERS.includes(k) && !k.startsWith("a_")));
       if (st.cat) u.set("cat", st.cat);
       if (st.q) u.set("q", st.q);
       st.marca.forEach((m) => u.append("marca", m));
@@ -189,9 +191,10 @@
     // endereço antigo (produto renomeado no painel): vai para o novo
     if (!p) {
       const OLD_SLUGS = { // reserva, caso attrs.old_slugs não esteja preenchido no banco
-        "heroes-rebel-2027": "raquete-heroe-s-rebel-gold-2027-mattia-spoto",
-        "raqueteira-thunder-gold": "raqueteira-thunder-gold-copia-copia-copia"
+        "heroes-rebel-2027": "raquete-heroe-s-rebel-gold-2027-mattia-spoto"
       };
+      const GONE = { "raqueteira-thunder-gold": "raqueteiras" }; // saiu do catálogo: vai para a lista da categoria
+      if (GONE[slug]) { params.delete("p"); params.set("cat", GONE[slug]); location.replace("produtos.html?" + params.toString()); return; }
       const to = Object.values(P).find((x) => (x.attrs?.old_slugs || []).includes(slug))?.slug || OLD_SLUGS[slug];
       if (to) { params.set("p", to); location.replace("produto.html?" + params.toString()); return; }
     }
