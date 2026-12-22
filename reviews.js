@@ -17,7 +17,7 @@
   const FIT = { pequeno: "Pequeno", verdadeiro: "Verdadeiro ao tamanho", grande: "Grande" };
   const isApparel = p.cat === "roupas";
   const voter = (() => { try { return localStorage.getItem("bp_vid") || "v" + Math.random(); } catch { return "v" + Math.random(); } })();
-  const voted = new Set(JSON.parse(localStorage.getItem("bp_voted") || "[]"));
+  const voted = (() => { try { return new Set(JSON.parse(localStorage.getItem("bp_voted") || "[]")); } catch { return new Set(); } })();
 
   let all = [];
   try { all = await R(`reviews?product_slug=eq.${encodeURIComponent(slug)}&status=eq.approved&select=id,name,rating,title,body,fit,photos,verified,helpful,reply,created_at&order=helpful.desc,created_at.desc`); } catch {}
@@ -170,7 +170,7 @@
     const h = e.target.closest("[data-help]");
     if (h && !voted.has(h.dataset.help)) {
       voted.add(h.dataset.help);
-      localStorage.setItem("bp_voted", JSON.stringify([...voted]));
+      try { localStorage.setItem("bp_voted", JSON.stringify([...voted])); } catch {}
       h.classList.add("is-on");
       const span = $("span", h); span.textContent = +span.textContent + 1;
       fetch(`${BP_SB.url}/rest/v1/rpc/vote_review`, { method: "POST", headers: { apikey: BP_SB.key, Authorization: `Bearer ${BP_SB.key}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_review: h.dataset.help, p_voter: voter }) }).catch(() => {});

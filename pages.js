@@ -187,7 +187,14 @@
     const slug = params.get("p");
     const p = P[slug];
     // endereço antigo (produto renomeado no painel): vai para o novo
-    if (!p) { const n = Object.values(P).find((x) => (x.attrs?.old_slugs || []).includes(slug)); if (n) { params.set("p", n.slug); location.replace(`produto.html?${params}`); return; } }
+    if (!p) {
+      const OLD_SLUGS = { // reserva, caso attrs.old_slugs não esteja preenchido no banco
+        "heroes-rebel-2027": "raquete-heroe-s-rebel-gold-2027-mattia-spoto",
+        "raqueteira-thunder-gold": "raqueteira-thunder-gold-copia-copia-copia"
+      };
+      const to = Object.values(P).find((x) => (x.attrs?.old_slugs || []).includes(slug))?.slug || OLD_SLUGS[slug];
+      if (to) { params.set("p", to); location.replace("produto.html?" + params.toString()); return; }
+    }
     const root = $("#pd");
     if (!p) {
       root.innerHTML = `<div class="empty empty--big"><b>Produto não encontrado</b><p>O produto que você procura não está disponível ou mudou de endereço.</p><a class="btn btn--dark" href="produtos.html">Ver todos os produtos</a></div>`;
@@ -320,6 +327,39 @@
         });
         main.addEventListener("mouseleave", () => main.classList.remove("is-zoom"));
       }
+
+      // toque na foto (celular): abre ampliada; arrastar move, tocar alterna entre ampliada e inteira
+      const openZoom = (fx, fy) => {
+        const box = document.createElement("div");
+        box.className = "pz is-big";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-label", "Foto ampliada");
+        box.innerHTML = `<div class="pz__view"><img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}" draggable="false" /></div><button class="x" type="button" aria-label="Fechar">×</button>`;
+        const view = $(".pz__view", box), root = document.documentElement, overflow = root.style.overflow;
+        const center = (x, y) => { view.scrollLeft = view.scrollWidth * x - view.clientWidth / 2; view.scrollTop = view.scrollHeight * y - view.clientHeight / 2; };
+        const close = () => { box.remove(); root.style.overflow = overflow; removeEventListener("keydown", key); };
+        const key = (e) => { if (e.key === "Escape") close(); };
+        $(".x", box).addEventListener("click", close);
+        view.addEventListener("click", (e) => {
+          const r = $("img", view).getBoundingClientRect();
+          if (box.classList.toggle("is-big")) center((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        });
+        addEventListener("keydown", key);
+        root.style.overflow = "hidden";
+        document.body.appendChild(box);
+        center(fx, fy);
+        $(".x", box).focus({ preventScroll: true });
+      };
+      let tap = null;
+      main.addEventListener("pointerdown", (e) => { tap = e.pointerType !== "mouse" && e.isPrimary ? [e.clientX, e.clientY] : null; });
+      main.addEventListener("click", (e) => {
+        const t = tap; tap = null;
+        if (!t || e.target.closest("[data-step]") || Math.hypot(e.clientX - t[0], e.clientY - t[1]) > 10) return;
+        main.classList.remove("is-zoom");
+        const r = main.getBoundingClientRect();
+        openZoom((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      });
 
       // galeria: miniaturas, setas, teclado e deslizar no celular
       if (many) {

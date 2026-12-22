@@ -5,9 +5,9 @@
    ========================================================= */
 (() => {
   const params = new URLSearchParams(location.search);
-  if (params.has("heatmap") || params.has("preview") || params.has("edit") || localStorage.getItem("bp_no_track") || location.pathname.startsWith("/admin") || navigator.webdriver) return;
-
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} };
+  if (params.has("heatmap") || params.has("preview") || params.has("edit") || ls("bp_no_track") || location.pathname.startsWith("/admin") || navigator.webdriver) return;
+
   const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
   let visitor = ls("bp_vid"); if (!visitor) { visitor = rid(); ls("bp_vid", visitor); }
   let session, first = false;

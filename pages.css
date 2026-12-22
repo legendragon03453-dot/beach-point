@@ -94,6 +94,11 @@
 .pd__main.is-contain img { object-fit: contain; padding: 6%; }
 .pd__main.is-zoom img { transform: scale(1.9); }
 .pd__main .pcard__badge { top: 22px; left: 22px; font-size: 14px; padding: 7px 14px; }
+.pz { position: fixed; inset: 0; z-index: 200; background: #fff; }
+.pz__view { width: 100%; height: 100%; overflow: auto; display: grid; overscroll-behavior: contain; }
+.pz__view img { width: 100%; height: 100%; object-fit: contain; }
+.pz.is-big .pz__view img { width: 220%; max-width: none; height: 220vw; min-height: 100%; }
+.pz .x { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 48px; height: 48px; }
 .pd__gallery { min-width: 0; }
 .has-thumbs .pd__main { width: 100%; min-height: 280px; max-height: max(280px, calc(100vh - 305px)); touch-action: pan-y pinch-zoom; }
 .has-thumbs .pd__main > img { position: absolute; inset: 0; }

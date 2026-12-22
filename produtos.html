@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
 <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+<script>window.BP_TRACKING = /^(www\.)?beachpoint\.com\.br$/.test(location.hostname);
+if (window.BP_TRACKING) (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
@@ -22,13 +23,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://wovxeaabxplfljswwmss.supabase.co" crossorigin />
   <link rel="stylesheet" href="styles.css?v=c6fea9d7" />
-  <link rel="stylesheet" href="pages.css?v=12727f5e" />
+  <link rel="stylesheet" href="pages.css?v=00fd56f3" />
   <link rel="stylesheet" href="store.css?v=cp1205a" />
   <link rel="icon" href="assets/img/logo.svg" />
   <script>document.documentElement.classList.add("js");</script>
   <!-- Meta Pixel + GA4: só no domínio oficial (nada em localhost nem nas prévias *.vercel.app) -->
   <script>
-  window.BP_TRACKING = /^(www\.)?beachpoint\.com\.br$/.test(location.hostname);
   if (window.BP_TRACKING) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1389448392342708');
@@ -182,8 +182,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script defer src="cms.js?v=12480d4f"></script>
   <script defer src="pixels.js?v=c2403792"></script>
   <script defer src="main.js?v=e2a0630b"></script>
-  <script defer src="pages.js?v=2032656d"></script>
+  <script defer src="pages.js?v=702c0355"></script>
   <script defer src="animations.js?v=4d2eac6d"></script>
-  <script defer src="track.js?v=cb689c58"></script>
+  <script defer src="track.js?v=e4e92da6"></script>
 </body>
 </html>

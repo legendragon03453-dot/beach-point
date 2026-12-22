@@ -125,6 +125,7 @@ module.exports = handler(async (req, res) => {
     const parcelas = list.length ? Math.max(...list.map((x) => Number(x.parcelas) || 0)) || null : null;
     return {
       numero: o.number,
+      canal: meta.channel || null,
       criado_em: sp(o.created_at),
       pago_em: sp(paidAt),
       status: statusOf(o, refunded),
