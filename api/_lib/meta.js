@@ -34,9 +34,12 @@ function userData(order) {
   const c = order.customer || {}, a = order.address || {}, m = c.meta || {};
   const parts = lower(c.name).split(/\s+/).filter(Boolean);
   const name = (s) => s.replace(/[^\p{L}]/gu, "");
+  // id estável do cliente (conta, senão CPF) → external_id, quando existir
+  const extId = order.user_id || String(c.cpf || "").replace(/\D/g, "");
   const ud = {
     em: sha(lower(c.email)),
     ph: sha(phone(c.phone)),
+    external_id: sha(extId),
     fn: sha(name(parts[0] || "")),
     ln: sha(parts.length > 1 ? name(parts[parts.length - 1]) : ""),
     ct: sha(noAccent(lower(a.city)).replace(/[^a-z]/g, "")),
@@ -58,11 +61,11 @@ async function sendPurchase(order) {
     const token = process.env.META_CAPI_TOKEN;
     if (!token || !order || !PAID.includes(order.status)) return { skipped: true };
     // relê o pedido para ter os dados completos e o estado atual da marcação
-    const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}&select=id,number,status,items,total,customer,address,payment,created_at`);
+    const [o] = await sb(`/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}&select=id,number,status,items,total,customer,address,payment,created_at,user_id`);
     if (!o || !PAID.includes(o.status)) return { skipped: true };
     const meta = o.customer?.meta || {};
     if (meta.capi?.sent_at) return { skipped: "already sent" };
-    if (meta.channel === "manual") return { skipped: "manual order" }; // venda lançada no painel não é conversão do site
+    // pedido manual (venda lançada no painel) pago no Mercado Pago também vale como conversão
     const isTestOrder = /\+teste/i.test(String(o.customer?.email || ""));
     const test = isTestOrder ? process.env.META_TEST_EVENT_CODE || "" : "";
     if (isTestOrder && !test) { console.log("[CAPI] pedido de teste sem META_TEST_EVENT_CODE, não enviado:", o.number); return { skipped: "test order without code" }; }
