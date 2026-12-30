@@ -66,6 +66,10 @@ async function sendPurchase(order) {
     const meta = o.customer?.meta || {};
     if (meta.capi?.sent_at) return { skipped: "already sent" };
     // pedido manual (venda lançada no painel) pago no Mercado Pago também vale como conversão
+    const manual = meta.channel === "manual";
+    // venda manual antiga (mais de 6 dias) não vai para a Meta com data de hoje
+    const paidAt = Date.parse(o.payment?.date || o.created_at || "") || 0;
+    if (manual && Date.now() - paidAt > 6 * 864e5) return { skipped: "manual too old" };
     const isTestOrder = /\+teste/i.test(String(o.customer?.email || ""));
     const test = isTestOrder ? process.env.META_TEST_EVENT_CODE || "" : "";
     if (isTestOrder && !test) { console.log("[CAPI] pedido de teste sem META_TEST_EVENT_CODE, não enviado:", o.number); return { skipped: "test order without code" }; }
@@ -78,7 +82,7 @@ async function sendPurchase(order) {
     const prods = slugs.length ? await sb(`/rest/v1/products?slug=in.(${encodeURIComponent(slugs.map((s) => `"${s.replace(/"/g, "")}"`).join(","))})&select=slug,shopify_id`) : [];
     const sid = Object.fromEntries(prods.map((p) => [p.slug, p.shopify_id]));
     const contentIds = [...new Set((o.items || []).map((i) => String(sid[i.slug] || i.slug)))];
-    const approved = Date.parse(o.payment?.date || "") || Date.now();
+    const approved = Date.parse(o.payment?.date || (manual ? o.created_at : "") || "") || Date.now();
     const eventTime = Math.floor((Date.now() - approved < 6 * 864e5 ? approved : Date.now()) / 1000);
 
     const body = {
@@ -86,8 +90,8 @@ async function sendPurchase(order) {
         event_name: "Purchase",
         event_time: eventTime,
         event_id: String(o.number),
-        action_source: "website",
-        event_source_url: `${meta.origin || "https://beachpoint.com.br"}/pedido.html?id=${o.id}`,
+        action_source: manual ? "chat" : "website",
+        event_source_url: manual ? undefined : `${meta.origin || "https://beachpoint.com.br"}/pedido.html?id=${o.id}`,
         user_data: userData(o),
         custom_data: {
           value: Math.round(Number(o.total) * 100) / 100,
