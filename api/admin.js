@@ -6,6 +6,7 @@ const { sb, userFromReq, isAdmin, getSecret, getContent } = require("./_lib/supa
 const bling = require("./_lib/bling");
 const { quoteShipping, round2, takeStock, getSellers, sellerStamp, getCouponRules } = require("./_lib/shop");
 const { paymentLink } = require("./_lib/mp");
+const { sendPurchase } = require("./_lib/meta");
 
 const PAY_LABEL = { pix: "Pix", card: "Cartão", cash: "Dinheiro", transfer: "Transferência", link_pix: "Link Pix (Mercado Pago)", link_card: "Link cartão (Mercado Pago)", other: "Outro" };
 const PAID = ["paid", "preparing", "shipped", "delivered"];
@@ -212,7 +213,7 @@ module.exports = handler(async (req, res) => {
         url = l.url;
         await sb(`/rest/v1/orders?id=eq.${order.id}`, { method: "PATCH", body: { mp_preference_id: l.id, payment: { ...order.payment, link: url } } });
       }
-      if (paid) await manualPaid(order).catch((e) => console.error(e));
+      if (paid) { await manualPaid(order).catch((e) => console.error(e)); await sendPurchase(order).catch((e) => console.error(e)); }
       return send(res, 200, { id: order.id, number: order.number, total, url });
     }
     /* ---------- editar pedido ----------
@@ -259,7 +260,7 @@ module.exports = handler(async (req, res) => {
       }
       await sb(`/rest/v1/orders?id=eq.${o.id}`, { method: "PATCH", body: patch });
       const [upd] = await sb(`/rest/v1/orders?id=eq.${o.id}&select=*`);
-      if (full && PAID.includes(upd.status)) await manualPaid(upd).catch((e) => console.error(e));
+      if (full && PAID.includes(upd.status)) { await manualPaid(upd).catch((e) => console.error(e)); await sendPurchase(upd).catch((e) => console.error(e)); }
       return send(res, 200, { order: upd, url, full });
     }
     /* ---------- mudar o endereço (slug) de um produto ----------
@@ -305,6 +306,7 @@ module.exports = handler(async (req, res) => {
       if (!o) throw fail(404, "Pedido não encontrado.");
       if (o.customer?.meta?.channel !== "manual" || !PAID.includes(o.status)) return send(res, 200, { skipped: true });
       await manualPaid(o);
+      await sendPurchase(o).catch((e) => console.error(e));
       return send(res, 200, { ok: true });
     }
     default: throw fail(400, "Ação desconhecida.");
